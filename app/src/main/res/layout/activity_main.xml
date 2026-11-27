@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Data Collection mode.
+    - Title bar on top.
+    - Camera preview below it, letterboxed so the whole recorded frame is visible.
+    - Options / Inference / About, the recording status and the zoom buttons over the preview.
+    - Record Video, the trajectory placeholder and Switch Camera at the bottom.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/black"
+    android:orientation="vertical"
+    tools:context=".MainActivity">
+
+    <include layout="@layout/title_bar" />
+
+    <FrameLayout
+        android:id="@+id/preview_frame"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- Camera Preview using TextureView -->
+        <TextureView
+            android:id="@+id/viewFinder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- Top Controls: Options, Inference and About buttons side by side -->
+        <LinearLayout
+            android:id="@+id/top_controls_container"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/optionsButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="6dp"
+                android:backgroundTint="@color/yellow"
+                android:elevation="2dp"
+                android:text="@string/options"
+                android:textColor="@color/darkBlue"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/inferenceButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="6dp"
+                android:backgroundTint="@color/yellow"
+                android:elevation="2dp"
+                android:text="@string/inference"
+                android:textColor="@color/darkBlue"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/aboutButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_margin="6dp"
+                android:backgroundTint="@color/yellow"
+                android:elevation="2dp"
+                android:text="@string/about"
+                android:textColor="@color/darkBlue"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <!-- Current mode + recording status and elapsed time -->
+        <LinearLayout
+            android:id="@+id/status_container"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="68dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/modeLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/status_pill"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="5dp"
+                android:text="@string/mode_data_collection"
+                android:textColor="@color/yellow"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/recordingStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/status_pill"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="5dp">
+
+                <View
+                    android:id="@+id/statusDot"
+                    android:layout_width="10dp"
+                    android:layout_height="10dp"
+                    android:background="@drawable/status_dot" />
+
+                <TextView
+                    android:id="@+id/statusText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/status_ready"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <Chronometer
+                    android:id="@+id/recordingTimer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Shown instead of the preview until camera access is granted -->
+        <LinearLayout
+            android:id="@+id/permissionPanel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="32dp"
+            android:background="@drawable/status_pill"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="20dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/camera_permission_message"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/grantPermissionButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="@color/yellow"
+                android:text="@string/grant_camera_access"
+                android:textColor="@color/darkBlue"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <!-- Zoom Buttons Container (placed on the right side) -->
+        <LinearLayout
+            android:id="@+id/zoom_button_container"
+            android:layout_width="75dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="16dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <!-- Zoom In Button -->
+            <Button
+                android:id="@+id/zoomInButton"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:backgroundTint="@color/yellow"
+                android:contentDescription="@string/zoom_in"
+                android:elevation="2dp"
+                android:padding="0dp"
+                android:text="+"
+                android:textColor="@color/darkBlue"
+                android:textSize="24sp" />
+
+            <!-- Current zoom level -->
+            <TextView
+                android:id="@+id/zoomLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="8dp"
+                android:background="@drawable/status_pill"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="@string/zoom_default"
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <!-- Zoom Out Button -->
+            <Button
+                android:id="@+id/zoomOutButton"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:backgroundTint="@color/yellow"
+                android:contentDescription="@string/zoom_out"
+                android:elevation="2dp"
+                android:padding="0dp"
+                android:text="-"
+                android:textColor="@color/darkBlue"
+                android:textSize="24sp" />
+        </LinearLayout>
+
+        <!-- Bottom Controls -->
+        <LinearLayout
+            android:id="@+id/button_container"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal|bottom"
+            android:layout_marginBottom="28dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <!-- Record Video Button (green, red while recording) -->
+            <Button
+                android:id="@+id/startRecordingButton"
+                android:layout_width="110dp"
+                android:layout_height="110dp"
+                android:layout_marginEnd="16dp"
+                android:backgroundTint="@color/green"
+                android:elevation="2dp"
+                android:text="@string/record_video"
+                android:textColor="@android:color/white" />
+
+            <!-- Placeholder: trajectory data collection for the ResNet-50-based
+                 Gesture Recognition Model. Not implemented, so it stays disabled. -->
+            <Button
+                android:id="@+id/trajectoryPlaceholderButton"
+                android:layout_width="110dp"
+                android:layout_height="110dp"
+                android:layout_marginEnd="16dp"
+                android:alpha="0.6"
+                android:backgroundTint="@color/blue"
+                android:contentDescription="@string/trajectory_placeholder_description"
+                android:enabled="false"
+                android:padding="0dp"
+                android:text="@string/trajectory_placeholder"
+                android:textColor="@android:color/white"
+                android:textSize="12sp" />
+
+            <!-- Switch Camera Button -->
+            <Button
+                android:id="@+id/switchCameraButton"
+                android:layout_width="110dp"
+                android:layout_height="110dp"
+                android:backgroundTint="@color/yellow"
+                android:elevation="2dp"
+                android:text="@string/switch_camera"
+                android:textColor="@color/darkBlue"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+    </FrameLayout>
+</LinearLayout>
