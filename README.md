@@ -130,13 +130,15 @@ phone was lying on a desk, camera down.
 ## Installation
 
 1. Download **Install Madeline 1.0.apk** from the
-   [latest release](https://github.com/denizkarya1999/Madeline/releases/latest).
+   [latest release](https://github.com/denizkarya1999/Madeline/releases/latest). GitHub
+   replaces the spaces in file names with dots, so the file arrives as
+   `Install.Madeline.1.0.apk`.
 2. Install it in one of two ways:
    - **On the phone:** open the downloaded file and allow installation from that source when
      Android asks.
    - **From a computer with ADB:**
      ```bash
-     adb install -r "Install Madeline 1.0.apk"
+     adb install -r Install.Madeline.1.0.apk
      ```
 3. Open Madeline and allow camera access.
 
