@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Inference mode: placeholder only.
+    Every panel marks where a part of the future pipeline will appear. Nothing here runs.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/darkBlue"
+    android:orientation="vertical"
+    tools:context=".InferenceActivity">
+
+    <include layout="@layout/title_bar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="24dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:text="@string/inference_title"
+                android:textColor="@color/yellow"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <!-- Under development notice -->
+            <TextView
+                android:id="@+id/underDevelopmentBanner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card_yellow"
+                android:padding="14dp"
+                android:text="@string/inference_banner"
+                android:textColor="@color/darkBlue"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <!-- Live camera preview placeholder -->
+            <TextView
+                style="@style/Madeline.SectionTitle"
+                android:text="@string/inference_preview_title" />
+
+            <TextView
+                android:id="@+id/previewPlaceholder"
+                style="@style/Madeline.PlaceholderBox"
+                android:minHeight="150dp"
+                android:text="@string/inference_preview_placeholder" />
+
+            <!-- Tracking controls, disabled until the models exist -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/startTrackingButton"
+                    android:layout_width="110dp"
+                    android:layout_height="110dp"
+                    android:layout_marginEnd="16dp"
+                    android:alpha="0.6"
+                    android:backgroundTint="@color/blue"
+                    android:enabled="false"
+                    android:text="@string/start_tracking"
+                    android:textColor="@android:color/white" />
+
+                <Button
+                    android:id="@+id/stopTrackingButton"
+                    android:layout_width="110dp"
+                    android:layout_height="110dp"
+                    android:alpha="0.6"
+                    android:backgroundTint="@color/red"
+                    android:enabled="false"
+                    android:text="@string/stop_tracking"
+                    android:textColor="@android:color/white" />
+            </LinearLayout>
+
+            <!-- Finger detection visualization placeholder -->
+            <TextView
+                style="@style/Madeline.SectionTitle"
+                android:text="@string/inference_detection_title" />
+
+            <TextView
+                android:id="@+id/detectionPlaceholder"
+                style="@style/Madeline.PlaceholderBox"
+                android:text="@string/inference_detection_placeholder" />
+
+            <!-- Trajectory visualization placeholder -->
+            <TextView
+                style="@style/Madeline.SectionTitle"
+                android:text="@string/inference_trajectory_title" />
+
+            <TextView
+                android:id="@+id/trajectoryPlaceholder"
+                style="@style/Madeline.PlaceholderBox"
+                android:text="@string/inference_trajectory_placeholder" />
+
+            <!-- Predicted gesture and confidence score -->
+            <TextView
+                style="@style/Madeline.SectionTitle"
+                android:text="@string/inference_result_title" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/placeholder_box"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Madeline.RowLabel"
+                        android:text="@string/predicted_gesture" />
+
+                    <TextView
+                        android:id="@+id/predictedGesture"
+                        style="@style/Madeline.RowValue"
+                        android:text="@string/no_value" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Madeline.RowLabel"
+                        android:text="@string/confidence_score" />
+
+                    <TextView
+                        android:id="@+id/confidenceScore"
+                        style="@style/Madeline.RowValue"
+                        android:text="@string/no_value" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Model availability -->
+            <TextView
+                style="@style/Madeline.SectionTitle"
+                android:text="@string/model_availability_title" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/placeholder_box"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/fingerModelName"
+                        style="@style/Madeline.RowLabel"
+                        tools:text="YOLO26-based Finger Recognition Model" />
+
+                    <TextView
+                        android:id="@+id/fingerModelStatus"
+                        style="@style/Madeline.RowValue"
+                        tools:text="@string/model_not_available" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/gestureModelName"
+                        style="@style/Madeline.RowLabel"
+                        tools:text="ResNet-50-based Gesture Recognition Model" />
+
+                    <TextView
+                        android:id="@+id/gestureModelStatus"
+                        style="@style/Madeline.RowValue"
+                        tools:text="@string/model_not_available" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
