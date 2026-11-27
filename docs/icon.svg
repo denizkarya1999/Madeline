@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="18 18 72 72" role="img" aria-label="Madeline tabby cat icon">
+  <rect x="18" y="18" width="72" height="72" rx="16" fill="#00274C"/>
+  <path d="M31.78,54.08 L36,30 L46.13,41.15 A23,19 0 0 1 61.87,41.15 L72,30 L76.22,54.08 A23,19 0 1 1 31.78,54.08 Z" fill="#9B9189" stroke="#9B9189" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34.9,47.9 L37,35.9 L42.05,41.45 Z M73.1,47.9 L71,35.9 L65.95,41.45 Z" fill="#E6B8B0" stroke="#E6B8B0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M31.52,63 A23,19 0 0 0 76.48,63 C70,56 61,57 58.5,63.5 L49.5,63.5 C47,57 38,56 31.52,63 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M52.3,41 L55.7,41 L54,50.5 Z M46.6,42.6 L49.8,41.6 L50.2,49.5 Z M61.4,42.6 L58.2,41.6 L57.8,49.5 Z" fill="#3D3835"/>
+  <path d="M33.2,50.8 L39.5,53.4 L32.3,54.2 Z M74.8,50.8 L68.5,53.4 L75.7,54.2 Z" fill="#3D3835"/>
+  <path d="M44.5,67 L28,64.8 M44.5,69 L28,71.2 M63.5,67 L80,64.8 M63.5,69 L80,71.2" fill="none" stroke="#FFFFFF" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42.1,58.3 a3.4,4 0 1,0 6.8,0 a3.4,4 0 1,0 -6.8,0 Z M59.1,58.3 a3.4,4 0 1,0 6.8,0 a3.4,4 0 1,0 -6.8,0 Z" fill="#A8C08A" stroke="#3D3835" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M43.3,58.5 a2.2,3.2 0 1,0 4.4,0 a2.2,3.2 0 1,0 -4.4,0 Z M60.3,58.5 a2.2,3.2 0 1,0 4.4,0 a2.2,3.2 0 1,0 -4.4,0 Z" fill="#1C211C"/>
+  <path d="M45.6,57 a0.8,0.8 0 1,0 1.6,0 a0.8,0.8 0 1,0 -1.6,0 Z M62.6,57 a0.8,0.8 0 1,0 1.6,0 a0.8,0.8 0 1,0 -1.6,0 Z" fill="#FFFFFF"/>
+  <path d="M51.8,64.6 L56.2,64.6 L54,67.4 Z" fill="#E8958C" stroke="#E8958C" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54,67.6 L54,69.2 M54,69.2 Q51.8,71.6 49.6,70 M54,69.2 Q56.2,71.6 58.4,70" fill="none" stroke="#8A817A" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

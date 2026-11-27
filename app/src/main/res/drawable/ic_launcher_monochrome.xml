@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single-colour tabby cat for themed icons (Android 13+). The system supplies the colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Silhouette with eyes, stripes and nose cut out -->
+    <path
+        android:pathData="M31.78,54.08 L36,30 L46.13,41.15 A23,19 0 0 1 61.87,41.15 L72,30 L76.22,54.08 A23,19 0 1 1 31.78,54.08 Z M42.1,58.5 a3.4,4.2 0 1,0 6.8,0 a3.4,4.2 0 1,0 -6.8,0 Z M59.1,58.5 a3.4,4.2 0 1,0 6.8,0 a3.4,4.2 0 1,0 -6.8,0 Z M52.3,41 L55.7,41 L54,50.5 Z M46.6,42.6 L49.8,41.6 L50.2,49.5 Z M61.4,42.6 L58.2,41.6 L57.8,49.5 Z M51.4,64.4 L56.6,64.4 L54,67.8 Z"
+        android:fillColor="#000000"
+        android:fillType="evenOdd" />
+    <!-- Whiskers -->
+    <path
+        android:pathData="M44.5,67 L28,64.8 M44.5,69 L28,71.2 M63.5,67 L80,64.8 M63.5,69 L80,71.2"
+        android:strokeColor="#000000"
+        android:strokeWidth="0.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

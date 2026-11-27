@@ -1,0 +1,72 @@
+<resources>
+    <string name="app_name">Madeline</string>
+    <string name="tagline">Let AI understand your gestures.</string>
+    <string name="website_url" translatable="false">https://denizkarya1999.github.io/</string>
+    <string name="app_icon_description">Madeline tabby cat icon</string>
+    <string name="under_development">Under development</string>
+
+    <!-- Main screen: Data Collection mode -->
+    <string name="options">Options</string>
+    <string name="inference">Inference</string>
+    <string name="about">About</string>
+    <string name="mode_data_collection">Data Collection · Finger Recognition (YOLO26)</string>
+    <string name="record_video">Record Video</string>
+    <string name="stop_video">Stop Video</string>
+    <string name="switch_camera">Switch Camera</string>
+    <string name="trajectory_placeholder">Trajectory Data\n(Coming Soon)</string>
+    <string name="trajectory_placeholder_description">Trajectory data collection for the ResNet-50-based Gesture Recognition Model. Under development.</string>
+    <string name="status_ready">READY</string>
+    <string name="status_recording">REC</string>
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="zoom_default" translatable="false">1.0x</string>
+    <string name="video_saved">Video saved to %1$s\n%2$s</string>
+    <string name="video_not_saved">The recording was too short. Nothing was saved.</string>
+    <string name="camera_permission_message">Madeline needs camera access to show the preview and record videos.</string>
+    <string name="grant_camera_access">Grant Camera Access</string>
+    <string name="open_app_settings">Open App Settings</string>
+
+    <!-- Inference screen (placeholder) -->
+    <string name="inference_title">Inference Mode</string>
+    <string name="inference_banner">Under development. No model is installed, so nothing on this screen runs yet: it shows where each part of the inference pipeline will appear.</string>
+    <string name="inference_preview_title">Live camera preview</string>
+    <string name="inference_preview_placeholder">Placeholder. The camera frames sent to the Finger Recognition Model will be shown here.</string>
+    <string name="start_tracking">Start Tracking</string>
+    <string name="stop_tracking">Stop Tracking</string>
+    <string name="inference_detection_title">Finger detection visualization</string>
+    <string name="inference_detection_placeholder">Placeholder. The finger located by the YOLO26-based Finger Recognition Model will be outlined here.</string>
+    <string name="inference_trajectory_title">Trajectory visualization</string>
+    <string name="inference_trajectory_placeholder">Placeholder. The finger path between Start Tracking and Stop Tracking will be drawn here, then converted into the input of the ResNet-50-based Gesture Recognition Model.</string>
+    <string name="inference_result_title">Result</string>
+    <string name="predicted_gesture">Predicted gesture</string>
+    <string name="confidence_score">Confidence score</string>
+    <string name="no_value">—</string>
+    <string name="model_availability_title">Model availability</string>
+    <string name="model_available">Available</string>
+    <string name="model_not_available">Not available yet</string>
+
+    <!-- Options screen -->
+    <string name="pref_category_data_collection">Data Collection</string>
+    <string name="pref_recordings_title">Finger Recognition videos</string>
+    <string name="pref_recordings_summary">Recordings for the YOLO26-based Finger Recognition Model are saved to %1$s on this phone. Tap to open the folder.</string>
+    <string name="recordings_folder_fallback">Open %1$s in a file manager to see your recordings.</string>
+    <string name="pref_trajectory_title">Trajectory data collection</string>
+    <string name="pref_trajectory_summary">Future collection of finger trajectories for the ResNet-50-based Gesture Recognition Model.</string>
+    <string name="pref_category_local_inference">Local File Inference</string>
+    <string name="pref_local_finger_title">YOLO26-based Finger Recognition Model</string>
+    <string name="pref_local_finger_summary">Future finger detection in local images or videos.</string>
+    <string name="pref_local_gesture_title">ResNet-50-based Gesture Recognition Model</string>
+    <string name="pref_local_gesture_summary">Future gesture classification from local trajectory representations.</string>
+
+    <!-- About screen -->
+    <string name="about_header">About Madeline</string>
+    <string name="about_version">Version: %1$s</string>
+    <string name="about_developer">Developer: Deniz K. Acikbas</string>
+    <string name="about_developed_for">Developed for: ECE 574 - Final Project</string>
+    <string name="about_website_label">Website:</string>
+    <string name="about_memorial">In memory of Madeline</string>
+    <string name="about_photo_1_description">Madeline, a grey and white tabby cat, resting on a cushion</string>
+    <string name="about_photo_2_description">Madeline reaching up with her paw</string>
+    <string name="about_photo_3_description">Madeline being held close on a couch</string>
+    <string name="no_browser">No browser is available to open the website.</string>
+</resources>

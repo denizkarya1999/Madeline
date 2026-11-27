@@ -1,0 +1,11 @@
+<resources>
+    <!-- Base application theme. -->
+    <style name="Base.Theme.Madeline" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/darkBlue</item>
+        <item name="android:windowBackground">@color/darkBlue</item>
+        <item name="android:statusBarColor">@color/darkBlue</item>
+        <item name="android:navigationBarColor">@color/darkBlue</item>
+    </style>
+
+    <style name="Theme.Madeline" parent="Base.Theme.Madeline" />
+</resources>

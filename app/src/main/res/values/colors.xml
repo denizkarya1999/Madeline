@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="red">#FFFF0000</color>
+    <color name="green">#006600</color>
+    <color name="blue">#0080FF</color>
+    <color name="darkBlue">#00274C</color>
+    <color name="yellow">#FFCB05</color>
+
+    <!-- Overlays on top of the camera preview -->
+    <color name="overlayDarkBlue">#CC00274C</color>
+    <!-- Body text on dark blue -->
+    <color name="lightText">#D6E2EE</color>
+    <!-- Fill of placeholder panels -->
+    <color name="placeholderFill">#14FFFFFF</color>
+
+    <color name="ic_launcher_background">#00274C</color>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <!-- Android 12+ shows the launcher icon as a splash screen; give it the app's background. -->
+    <style name="Theme.Madeline" parent="Base.Theme.Madeline">
+        <item name="android:windowSplashScreenBackground">@color/darkBlue</item>
+    </style>
+</resources>
