@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Data Collection -->
+    <PreferenceCategory
+        android:layout="@layout/preference_category_layout"
+        android:title="@string/pref_category_data_collection">
+
+        <!-- Implemented: videos for the YOLO26-based Finger Recognition Model -->
+        <Preference
+            android:key="recordings_folder"
+            android:layout="@layout/preference_list_layout"
+            android:title="@string/pref_recordings_title" />
+
+        <!-- Placeholder: trajectories for the ResNet-50-based Gesture Recognition Model -->
+        <Preference
+            android:enabled="false"
+            android:key="trajectory_collection"
+            android:layout="@layout/preference_placeholder_layout"
+            android:selectable="false"
+            android:summary="@string/pref_trajectory_summary"
+            android:title="@string/pref_trajectory_title" />
+    </PreferenceCategory>
+
+    <!-- Local File Inference: placeholders only -->
+    <PreferenceCategory
+        android:layout="@layout/preference_category_layout"
+        android:title="@string/pref_category_local_inference">
+
+        <Preference
+            android:enabled="false"
+            android:key="local_finger_inference"
+            android:layout="@layout/preference_placeholder_layout"
+            android:selectable="false"
+            android:summary="@string/pref_local_finger_summary"
+            android:title="@string/pref_local_finger_title" />
+
+        <Preference
+            android:enabled="false"
+            android:key="local_gesture_inference"
+            android:layout="@layout/preference_placeholder_layout"
+            android:selectable="false"
+            android:summary="@string/pref_local_gesture_summary"
+            android:title="@string/pref_local_gesture_title" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

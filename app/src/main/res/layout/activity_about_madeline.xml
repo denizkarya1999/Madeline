@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/darkBlue"
+    android:orientation="vertical"
+    tools:context=".AboutMadelineActivity">
+
+    <include layout="@layout/title_bar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="16dp">
+
+            <!-- Details container -->
+            <LinearLayout
+                android:id="@+id/details_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/card_yellow"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <!-- Header Text -->
+                <TextView
+                    android:id="@+id/detailsHeader"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:text="@string/about_header"
+                    android:textColor="@color/darkBlue"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/textViewTagline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:paddingBottom="8dp"
+                    android:text="@string/tagline"
+                    android:textColor="@color/darkBlue"
+                    android:textSize="16sp"
+                    android:textStyle="italic" />
+
+                <TextView
+                    android:id="@+id/textViewVersion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textColor="@color/darkBlue"
+                    android:textSize="16sp"
+                    tools:text="Version: 1.0" />
+
+                <TextView
+                    android:id="@+id/textViewDeveloper"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/about_developer"
+                    android:textColor="@color/darkBlue"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:id="@+id/textViewDevelopedFor"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/about_developed_for"
+                    android:textColor="@color/darkBlue"
+                    android:textSize="16sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/textViewWebsiteLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/about_website_label"
+                        android:textColor="@color/darkBlue"
+                        android:textSize="16sp" />
+
+                    <!-- Clickable website link -->
+                    <TextView
+                        android:id="@+id/textViewWebsite"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:background="?android:attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:text="@string/website_url"
+                        android:textColor="#0B4FA8"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- In memory of Madeline, the cat this app is named after -->
+            <TextView
+                android:id="@+id/memorialTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/about_memorial"
+                android:textColor="@color/yellow"
+                android:textSize="22sp"
+                android:textStyle="bold|italic" />
+
+            <!-- Photo collage. The portrait on the left is shown whole and sets the height;
+                 the other two photos share that height in a column beside it. The weights
+                 follow the photos' aspect ratios, so centerCrop trims next to nothing. -->
+            <LinearLayout
+                android:id="@+id/memorialPhotos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/memorialPhoto1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="241"
+                    android:adjustViewBounds="true"
+                    android:contentDescription="@string/about_photo_1_description"
+                    android:src="@drawable/madeline_photo_1"
+                    app:shapeAppearanceOverlay="@style/Madeline.RoundedPhoto" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="130"
+                    android:orientation="vertical">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/memorialPhoto3"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_marginBottom="8dp"
+                        android:layout_weight="172"
+                        android:contentDescription="@string/about_photo_3_description"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/madeline_photo_3"
+                        app:shapeAppearanceOverlay="@style/Madeline.RoundedPhoto" />
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/memorialPhoto2"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="140"
+                        android:contentDescription="@string/about_photo_2_description"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/madeline_photo_2"
+                        app:shapeAppearanceOverlay="@style/Madeline.RoundedPhoto" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
