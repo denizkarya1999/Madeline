@@ -1,0 +1,58 @@
+# Gradle / build output
+.gradle/
+build/
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+
+# Local configuration
+local.properties
+
+# Signing keys and credentials
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+*.pepk
+google-services.json
+.env
+
+# Recordings and datasets
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+/recordings/
+/datasets/
+/dataset/
+/data/
+
+# Model weights
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.torchscript
+*.ptl
+*.engine
+*.weights
+*.h5
+*.safetensors
+/models/
+/weights/
+
+# Android Studio / IntelliJ
+*.iml
+.idea/
+.kotlin/
+
+# OS
+.DS_Store
+Thumbs.db
