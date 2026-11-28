@@ -66,6 +66,20 @@
     <string name="model_available">Available</string>
     <string name="model_not_available">Not available yet</string>
 
+    <!-- Inference screen: air writing -->
+    <string name="air_writing_empty">Air writing: draw a capital letter or a digit.\nClose your hand to lift the pen.</string>
+    <string name="air_writing_empty_several">Air writing: draw capital letters or digits.\nClose your hand to lift the pen.</string>
+    <string name="delete_last_character">Take back the last letter or digit</string>
+    <string name="clear_writing">Clear</string>
+    <string name="several_characters">Several letters or digits at once</string>
+    <string name="trigger_title">Trigger for the written text</string>
+    <string name="writing_not_read">That was not read as a letter or digit. Draw it again.</string>
+    <string name="writing_not_read_several">That was not read as letters or digits. Draw it again.</string>
+    <string name="handwriting_model_not_ready">The handwriting model is not on the phone yet. It is downloaded once, over the internet.</string>
+    <string name="handwriting_model_checking">Checking…</string>
+    <string name="handwriting_model_downloading">Downloading…</string>
+    <string name="handwriting_model_failed">Needs internet once</string>
+
     <!-- Options screen -->
     <string name="pref_category_data_collection">Data Collection</string>
     <string name="pref_recordings_title">Finger Recognition videos</string>

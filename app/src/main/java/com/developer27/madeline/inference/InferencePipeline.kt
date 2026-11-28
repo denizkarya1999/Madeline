@@ -12,6 +12,15 @@ import java.io.IOException
  *     -> TrajectoryTracker   between Start Tracking and Stop Tracking    TrajectoryRecorder
  *     -> TrajectoryEncoder   trajectory as an image ResNet-50 can read   TrajectoryImage
  *     -> GestureClassifier   ResNet-50-based Gesture Recognition Model   not trained yet
+ *
+ * Air writing reads the same trajectory as handwriting, one letter or digit for each
+ * trajectory as RoFin does, or as an option several in one go:
+ *
+ *   trajectory
+ *     -> AirWriting             the trajectory as pen strokes
+ *     -> HandwritingRecognizer  ML Kit Digital Ink Recognition Model      HandwritingRecognition
+ *     -> AirWriting             what was written, picked from its readings and added to the text
+ *     -> WritingTrigger         what the written text sets off            not implemented yet
  */
 
 /** The two models of the pipeline and the file each one is shipped as. */
@@ -96,4 +105,17 @@ interface TrajectoryEncoder {
 /** Classifies an encoded trajectory as a gesture. No implementation yet: the model is not trained. */
 interface GestureClassifier {
     fun classify(encodedTrajectory: Bitmap): GesturePrediction?
+}
+
+/**
+ * Reads a trajectory as handwriting that follows the text [before]. The answer arrives later:
+ * what the writing may say, the most likely reading first, and nothing when it could not be read.
+ */
+interface HandwritingRecognizer {
+    fun recognize(trajectory: Trajectory, before: String, onResult: (List<String>) -> Unit)
+}
+
+/** Sets off what the written text stands for. No implementation yet. */
+interface WritingTrigger {
+    fun trigger(writtenText: String)
 }

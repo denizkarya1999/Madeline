@@ -15,10 +15,13 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.preference.PreferenceManager
 import com.developer27.madeline.camera.CameraHelper
 import com.developer27.madeline.databinding.ActivityInferenceBinding
+import com.developer27.madeline.inference.AirWriting
 import com.developer27.madeline.inference.FingerDetection
 import com.developer27.madeline.inference.FingerTracking
+import com.developer27.madeline.inference.HandwritingRecognition
 import com.developer27.madeline.inference.InferenceModel
 import com.developer27.madeline.inference.ModelAvailability
 import com.developer27.madeline.inference.Trajectory
@@ -32,11 +35,23 @@ import kotlin.math.roundToInt
  *
  * That second model is not trained yet, so the predicted gesture and its confidence score stay
  * empty: nothing is predicted and nothing is simulated.
+ *
+ * Air writing works as in RoFin: what the finger draws between Start Tracking and Stop Tracking
+ * is read as one letter or digit by the Handwriting Recognition Model and added to the written
+ * text. With the option switched on it may be several letters or digits at once. What the
+ * written text sets off, the trigger, is not implemented: the screen shows a placeholder for it.
  */
 class InferenceActivity : AppCompatActivity(), CameraHelper.Listener, FingerTracking.Listener {
     private lateinit var binding: ActivityInferenceBinding
     private lateinit var cameraHelper: CameraHelper
     private lateinit var fingerTracking: FingerTracking
+    private lateinit var handwriting: HandwritingRecognition
+
+    // What has been written in the air so far.
+    private var writtenText = ""
+
+    // Counts the times the written text was cleared, so a reading from before is dropped.
+    private var writingGeneration = 0
 
     private var fingerModelAvailable = false
     private var isActivityResumed = false
@@ -87,6 +102,9 @@ class InferenceActivity : AppCompatActivity(), CameraHelper.Listener, FingerTrac
             this
         )
         binding.viewFinder.surfaceTextureListener = textureListener
+        // The path is drawn the way it is read: as separate strokes where the pen was lifted.
+        binding.fingerOverlay.penLiftNanos = AirWriting.PEN_LIFT_NANOS
+        handwriting = HandwritingRecognition()
 
         fingerModelAvailable = ModelAvailability.isAvailable(this, InferenceModel.FINGER_RECOGNITION)
         binding.fingerModelName.text = InferenceModel.FINGER_RECOGNITION.displayName
@@ -95,10 +113,28 @@ class InferenceActivity : AppCompatActivity(), CameraHelper.Listener, FingerTrac
         binding.gestureModelStatus.setText(
             availabilityText(ModelAvailability.isAvailable(this, InferenceModel.GESTURE_RECOGNITION))
         )
+        binding.handwritingModelName.text = HandwritingRecognition.DISPLAY_NAME
         if (!fingerModelAvailable) binding.detectionStatus.setText(R.string.model_not_available)
 
         binding.startTrackingButton.setOnClickListener { startTracking() }
-        binding.stopTrackingButton.setOnClickListener { stopTracking() }
+        binding.stopTrackingButton.setOnClickListener { stopTracking(read = true) }
+        binding.deleteCharacterButton.setOnClickListener {
+            writtenText = writtenText.dropLast(1).trimEnd()
+            showWrittenText()
+        }
+        binding.clearWritingButton.setOnClickListener {
+            writingGeneration++
+            writtenText = ""
+            showWrittenText()
+        }
+        val preferences = PreferenceManager.getDefaultSharedPreferences(this)
+        binding.severalCharactersSwitch.isChecked = preferences.getBoolean(PREF_SEVERAL_CHARACTERS, false)
+        binding.severalCharactersSwitch.setOnCheckedChangeListener { _, several ->
+            preferences.edit().putBoolean(PREF_SEVERAL_CHARACTERS, several).apply()
+            showWrittenText()
+        }
+        writtenText = savedInstanceState?.getString(STATE_WRITTEN_TEXT).orEmpty()
+        showWrittenText()
         binding.switchCameraButton.setOnClickListener { switchCamera() }
         binding.grantPermissionButton.setOnClickListener { requestCameraPermission() }
         updateTrackingButtons()
@@ -108,6 +144,9 @@ class InferenceActivity : AppCompatActivity(), CameraHelper.Listener, FingerTrac
         super.onResume()
         isActivityResumed = true
         updatePermissionPanel()
+        // Looks for the handwriting model, and downloads it when it is not on the phone yet.
+        // After a download that failed, coming back to this screen tries again.
+        handwriting.prepare(::showHandwritingModel)
         if (cameraPermissionGranted()) {
             startPreview()
         } else if (!hasAskedForCamera) {
@@ -121,6 +160,16 @@ class InferenceActivity : AppCompatActivity(), CameraHelper.Listener, FingerTrac
         isActivityResumed = false
         stopPreview()
         super.onPause()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_WRITTEN_TEXT, writtenText)
+    }
+
+    override fun onDestroy() {
+        handwriting.close()
+        super.onDestroy()
     }
 
     // ------------------------------------------------------------------------
@@ -210,10 +259,18 @@ class InferenceActivity : AppCompatActivity(), CameraHelper.Listener, FingerTrac
         updateTrackingButtons()
     }
 
-    private fun stopTracking() {
+    /**
+     * Ends the trajectory and shows it. With [read] it is also read as air writing; without,
+     * it was cut short (the camera was switched or lost, or the app left) and adds nothing to
+     * the written text.
+     */
+    private fun stopTracking(read: Boolean = false) {
         val trajectory = fingerTracking.stopTracking()
         updateTrackingButtons()
-        if (trajectory != null) showTrajectory(trajectory)
+        if (trajectory != null) {
+            showTrajectory(trajectory)
+            if (read) readWriting(trajectory)
+        }
     }
 
     /**
@@ -235,6 +292,71 @@ class InferenceActivity : AppCompatActivity(), CameraHelper.Listener, FingerTrac
             R.string.trajectory_summary,
             trajectory.points.size,
             trajectory.durationNanos / 1_000_000_000.0
+        )
+    }
+
+    // ------------------------------------------------------------------------
+    // Air writing
+    // ------------------------------------------------------------------------
+    /**
+     * Reads the trajectory as one letter or digit, or as several with the option switched on,
+     * and adds what was read to the written text.
+     */
+    private fun readWriting(trajectory: Trajectory) {
+        if (trajectory.points.isEmpty()) return
+        if (handwriting.state != HandwritingRecognition.State.READY) {
+            Toast.makeText(this, R.string.handwriting_model_not_ready, Toast.LENGTH_LONG).show()
+            handwriting.prepare(::showHandwritingModel)
+            return
+        }
+        val generation = writingGeneration
+        val several = binding.severalCharactersSwitch.isChecked
+        val notRead = if (several) R.string.writing_not_read_several else R.string.writing_not_read
+        if (!AirWriting.moved(trajectory)) {
+            // A finger held still: the model would still read something into the dot.
+            Toast.makeText(this, notRead, Toast.LENGTH_SHORT).show()
+            return
+        }
+        handwriting.recognize(trajectory, writtenText) { readings ->
+            // Cleared in the meantime: this reading belongs to the text that was cleared.
+            if (generation != writingGeneration) return@recognize
+            val written = AirWriting.written(readings, several)
+            if (written == null) {
+                Toast.makeText(this, notRead, Toast.LENGTH_SHORT).show()
+            } else {
+                writtenText = AirWriting.append(writtenText, written)
+                showWrittenText()
+            }
+        }
+    }
+
+    /** The written text, or while there is none what to draw. */
+    private fun showWrittenText() {
+        val empty = writtenText.isEmpty()
+        binding.writtenText.text = when {
+            !empty -> writtenText
+            binding.severalCharactersSwitch.isChecked -> getString(R.string.air_writing_empty_several)
+            else -> getString(R.string.air_writing_empty)
+        }
+        binding.writtenText.textSize = if (empty) 14f else 26f
+        // The explanation takes two lines; the written text stays on one and keeps its end in view.
+        binding.writtenText.maxLines = if (empty) 2 else 1
+        // Narrower beside the two buttons, so the three still fit on the screen.
+        binding.writtenText.maxWidth = ((if (empty) 290 else 220) * resources.displayMetrics.density).toInt()
+        binding.writtenText.setTextColor(ContextCompat.getColor(this, if (empty) R.color.white else R.color.yellow))
+        val buttons = if (empty) View.GONE else View.VISIBLE
+        binding.deleteCharacterButton.visibility = buttons
+        binding.clearWritingButton.visibility = buttons
+    }
+
+    private fun showHandwritingModel(state: HandwritingRecognition.State) {
+        binding.handwritingModelStatus.setText(
+            when (state) {
+                HandwritingRecognition.State.CHECKING -> R.string.handwriting_model_checking
+                HandwritingRecognition.State.DOWNLOADING -> R.string.handwriting_model_downloading
+                HandwritingRecognition.State.READY -> R.string.model_available
+                HandwritingRecognition.State.FAILED -> R.string.handwriting_model_failed
+            }
         )
     }
 
@@ -282,5 +404,10 @@ class InferenceActivity : AppCompatActivity(), CameraHelper.Listener, FingerTrac
     private fun cameraPermissionGranted(): Boolean {
         return ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
             PackageManager.PERMISSION_GRANTED
+    }
+
+    private companion object {
+        const val PREF_SEVERAL_CHARACTERS = "air_writing_several_characters"
+        const val STATE_WRITTEN_TEXT = "written_text"
     }
 }
