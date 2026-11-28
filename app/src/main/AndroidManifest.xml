@@ -9,6 +9,14 @@
          through MediaStore, so no microphone or storage permission is needed. -->
     <uses-permission android:name="android.permission.CAMERA" />
 
+    <!-- Air writing reads the path of the fingertip with ML Kit's digital ink recognition.
+         Its model is not in the APK: ML Kit downloads it once, which needs the internet. The
+         writing itself is read on the phone. ML Kit also sends Google figures on how it is
+         used, and its downloader brings three more permissions of its own with it: start at
+         boot, wake lock and foreground service. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
@@ -28,7 +36,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Inference mode: live finger detection and trajectory tracking -->
+        <!-- Inference mode: live finger detection, trajectory tracking and air writing -->
         <activity
             android:name=".InferenceActivity"
             android:screenOrientation="portrait" />

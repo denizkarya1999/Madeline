@@ -24,6 +24,12 @@ class FingerOverlayView @JvmOverloads constructor(
 ) : View(context, attributes) {
     private var detection: FingerDetection? = null
     private var trajectory: List<TrajectoryPoint> = emptyList()
+
+    /**
+     * Above zero, the path is not drawn across a stretch in which the finger was not seen for
+     * longer than this: there the pen was lifted (see [AirWriting]). At zero the path is one line.
+     */
+    var penLiftNanos = 0L
     private var frameWidth = 0
     private var frameHeight = 0
 
@@ -94,7 +100,15 @@ class FingerOverlayView @JvmOverloads constructor(
             points.forEachIndexed { index, point ->
                 val x = left + point.x * shownWidth
                 val y = top + point.y * shownHeight
-                if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                val lifted = index == 0 || (penLiftNanos > 0L &&
+                    point.timestampNanos - points[index - 1].timestampNanos > penLiftNanos)
+                if (lifted) {
+                    // A stroke of one point would not show: a line to itself draws its round cap.
+                    path.moveTo(x, y)
+                    path.lineTo(x, y)
+                } else {
+                    path.lineTo(x, y)
+                }
             }
             canvas.drawPath(path, pathOutline)
             canvas.drawPath(path, pathPaint)

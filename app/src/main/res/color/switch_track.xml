@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Track of a switch: maize, held back, when on; light on the dark blue when off. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/dialogHint" android:state_checked="true" />
+    <item android:color="#66D6E2EE" />
+</selector>
