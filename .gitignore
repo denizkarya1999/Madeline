@@ -47,6 +47,8 @@ google-services.json
 *.safetensors
 /models/
 /weights/
+# ...except the model the app ships with
+!app/src/main/assets/madeline_finger_recognition_model.pt
 
 # Android Studio / IntelliJ
 *.iml

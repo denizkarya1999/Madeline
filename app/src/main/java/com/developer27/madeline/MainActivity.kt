@@ -2,37 +2,59 @@ package com.developer27.madeline
 
 import android.Manifest
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.content.pm.PackageManager
 import android.graphics.SurfaceTexture
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
+import android.text.InputType
+import android.util.TypedValue
 import android.view.OrientationEventListener
 import android.view.TextureView
 import android.view.View
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.AppCompatEditText
 import androidx.core.content.ContextCompat
+import androidx.preference.PreferenceManager
 import com.developer27.madeline.camera.CameraHelper
 import com.developer27.madeline.camera.CaptureSettings
 import com.developer27.madeline.camera.RecorderHelper
 import com.developer27.madeline.databinding.ActivityMainBinding
 import com.developer27.madeline.datacollection.RecordingFiles
+import com.developer27.madeline.datacollection.TrajectoryFiles
+import com.developer27.madeline.datacollection.TrajectoryStore
 import com.developer27.madeline.datacollection.VideoStore
+import com.developer27.madeline.inference.FingerDetection
+import com.developer27.madeline.inference.FingerTracking
+import com.developer27.madeline.inference.TrajectoryImage
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.io.IOException
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
- * Data Collection mode: live preview and video recording for the dataset of the
- * YOLO26-based Finger Recognition Model.
+ * Data Collection mode, for one of the two models at a time:
+ *  - videos for the dataset of the YOLO26-based Finger Recognition Model, or
+ *  - finger trajectories for the dataset of the ResNet-50-based Gesture Recognition Model.
+ *    The Finger Recognition Model follows the fingertip in the preview, and what it draws
+ *    between Start Tracking and Stop Tracking is saved under the chosen gesture label.
  */
-class MainActivity : AppCompatActivity(), CameraHelper.Listener {
+class MainActivity : AppCompatActivity(), CameraHelper.Listener, FingerTracking.Listener {
     private lateinit var viewBinding: ActivityMainBinding
     private lateinit var cameraHelper: CameraHelper
     private lateinit var recorderHelper: RecorderHelper
     private lateinit var orientationListener: OrientationEventListener
+    private lateinit var fingerTracking: FingerTracking
+    private lateinit var trajectoryStore: TrajectoryStore
+
+    // What is being collected: finger videos (false) or gesture trajectories (true).
+    private var collectingGestures = false
 
     // Flags to track the recording state.
     private var isRecordingVideo = false
@@ -78,6 +100,16 @@ class MainActivity : AppCompatActivity(), CameraHelper.Listener {
 
         cameraHelper = CameraHelper(this, viewBinding.viewFinder, this)
         recorderHelper = RecorderHelper(this, cameraHelper, VideoStore(this))
+        trajectoryStore = TrajectoryStore(this)
+        fingerTracking = FingerTracking(
+            this,
+            viewBinding.viewFinder,
+            viewBinding.fingerOverlay,
+            // The preview keeps its last frame after the camera closes; only a live one is looked at.
+            { if (cameraHelper.cameraDevice != null) cameraHelper.uprightFrameSize() else null },
+            this
+        )
+        collectingGestures = savedInstanceState?.getBoolean(STATE_COLLECTING_GESTURES) ?: false
 
         // The screen stays in portrait, so the phone's physical rotation is tracked separately
         // to keep recordings upright when it is held sideways.
@@ -90,14 +122,18 @@ class MainActivity : AppCompatActivity(), CameraHelper.Listener {
 
         viewBinding.viewFinder.surfaceTextureListener = textureListener
 
-        // Set up the Record Video button to trigger recording functions.
+        // The large button records a video or tracks a trajectory, whichever is being collected.
         viewBinding.startRecordingButton.setOnClickListener {
             when {
                 isRecordingVideo || isStartingVideo -> stopVideoRecording()
+                fingerTracking.isTracking -> stopTracking()
                 !cameraPermissionGranted() -> requestCameraPermission()
+                collectingGestures -> startTracking()
                 else -> startVideoRecording()
             }
         }
+        viewBinding.collectionModeButton.setOnClickListener { setCollectingGestures(!collectingGestures) }
+        viewBinding.gestureLabelButton.setOnClickListener { askForGestureLabel() }
 
         // Set up the Switch Camera, Options, Inference, and About buttons.
         viewBinding.switchCameraButton.setOnClickListener { switchCamera() }
@@ -113,7 +149,13 @@ class MainActivity : AppCompatActivity(), CameraHelper.Listener {
         viewBinding.grantPermissionButton.setOnClickListener { requestCameraPermission() }
 
         cameraHelper.setupZoomControls(viewBinding.zoomInButton, viewBinding.zoomOutButton)
-        updateRecordingUi()
+        showGestureLabel()
+        updateCollectionUi()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_COLLECTING_GESTURES, collectingGestures)
     }
 
     override fun onResume() {
@@ -144,14 +186,15 @@ class MainActivity : AppCompatActivity(), CameraHelper.Listener {
     private fun openCameraWhenReady() {
         if (!isActivityResumed || !cameraPermissionGranted()) return
         // When the surface is not available yet, textureListener opens the camera once it is.
-        if (viewBinding.viewFinder.isAvailable) cameraHelper.openCamera()
+        if (!viewBinding.viewFinder.isAvailable) return
+        cameraHelper.openCamera()
+        updateFingerDetection()
     }
 
-    /** Saves any recording in progress, then lets go of the camera. */
+    /** Saves any recording or trajectory in progress, then lets go of the camera. */
     private fun releaseCamera() {
-        if (isRecordingVideo || isStartingVideo) {
-            stopVideoRecording(restorePreview = false)
-        }
+        finishCollecting()
+        fingerTracking.stop()
         cameraHelper.closeCamera()
     }
 
@@ -160,10 +203,16 @@ class MainActivity : AppCompatActivity(), CameraHelper.Listener {
             requestCameraPermission()
             return
         }
+        finishCollecting()
+        cameraHelper.switchCamera()
+    }
+
+    /** Saves the video being recorded or the trajectory being tracked, if there is one. */
+    private fun finishCollecting() {
         if (isRecordingVideo || isStartingVideo) {
             stopVideoRecording(restorePreview = false)
         }
-        cameraHelper.switchCamera()
+        if (fingerTracking.isTracking) stopTracking()
     }
 
     override fun onZoomChanged(zoom: Float) {
@@ -171,16 +220,37 @@ class MainActivity : AppCompatActivity(), CameraHelper.Listener {
     }
 
     override fun onCameraLost(message: String?) {
-        if (isRecordingVideo || isStartingVideo) {
-            stopVideoRecording(restorePreview = false)
-        }
+        finishCollecting()
         if (message != null) {
             Toast.makeText(this, message, Toast.LENGTH_LONG).show()
         }
     }
 
     // ------------------------------------------------------------------------
-    // Recording
+    // What is collected
+    // ------------------------------------------------------------------------
+    private fun setCollectingGestures(gestures: Boolean) {
+        if (collectingGestures == gestures || isCollecting()) return
+        collectingGestures = gestures
+        updateFingerDetection()
+        updateCollectionUi()
+    }
+
+    private fun isCollecting(): Boolean = isRecordingVideo || isStartingVideo || fingerTracking.isTracking
+
+    /** The Finger Recognition Model runs on the preview only while gesture data is collected. */
+    private fun updateFingerDetection() {
+        val wanted = collectingGestures && isActivityResumed && cameraPermissionGranted()
+        if (wanted && !fingerTracking.isRunning) {
+            viewBinding.detectionStatus.setText(R.string.finger_model_loading)
+            fingerTracking.start()
+        } else if (!wanted && fingerTracking.isRunning) {
+            fingerTracking.stop()
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // Recording (finger videos)
     // ------------------------------------------------------------------------
     private fun startVideoRecording() {
         if (isRecordingVideo || isStartingVideo) return
@@ -189,7 +259,7 @@ class MainActivity : AppCompatActivity(), CameraHelper.Listener {
         recorderHelper.startRecordingVideo { error ->
             isStartingVideo = false
             isRecordingVideo = error == null
-            updateRecordingUi()
+            updateCollectionUi()
             if (error != null) {
                 Toast.makeText(this, error, Toast.LENGTH_LONG).show()
             }
@@ -201,7 +271,7 @@ class MainActivity : AppCompatActivity(), CameraHelper.Listener {
         val savedName = recorderHelper.stopRecordingVideo(restorePreview)
         isStartingVideo = false
         isRecordingVideo = false
-        updateRecordingUi()
+        updateCollectionUi()
 
         val feedback = when {
             savedName != null ->
@@ -212,25 +282,166 @@ class MainActivity : AppCompatActivity(), CameraHelper.Listener {
         Toast.makeText(this, feedback, Toast.LENGTH_LONG).show()
     }
 
-    /** Shows the recording status and elapsed time, and flips the record button. */
-    private fun updateRecordingUi() {
+    // ------------------------------------------------------------------------
+    // Tracking (gesture trajectories)
+    // ------------------------------------------------------------------------
+    private fun startTracking() {
+        if (!fingerTracking.startTracking()) {
+            Toast.makeText(this, R.string.finger_model_not_ready, Toast.LENGTH_SHORT).show()
+            return
+        }
+        updateCollectionUi()
+    }
+
+    /** Ends the trajectory and saves it under the current gesture label. */
+    private fun stopTracking() {
+        val trajectory = fingerTracking.stopTracking()
+        updateCollectionUi()
+        if (trajectory == null) return
+
+        val feedback = if (trajectory.points.size < TrajectoryFiles.MIN_POINTS) {
+            getString(R.string.trajectory_not_saved)
+        } else {
+            val label = gestureLabel()
+            try {
+                trajectoryStore.save(label, TrajectoryImage.encode(trajectory), trajectory)
+                // A toast shows two lines, so it names the folder and leaves the long file name out.
+                getString(R.string.trajectory_saved, "${TrajectoryFiles.FOLDER_NAME}/$label")
+            } catch (_: IOException) {
+                getString(R.string.trajectory_save_failed)
+            }
+        }
+        Toast.makeText(this, feedback, Toast.LENGTH_LONG).show()
+    }
+
+    override fun onFingerResult(detection: FingerDetection?, milliseconds: Long) {
+        viewBinding.detectionStatus.text = if (detection != null) {
+            getString(R.string.finger_detected, (detection.confidence * 100).roundToInt())
+        } else {
+            getString(R.string.finger_not_detected)
+        }
+    }
+
+    override fun onFingerModelError(message: String) {
+        viewBinding.detectionStatus.text = getString(R.string.finger_model_error, message)
+        updateCollectionUi()
+    }
+
+    // ------------------------------------------------------------------------
+    // Gesture label
+    // ------------------------------------------------------------------------
+    private fun gestureLabel(): String {
+        val stored = PreferenceManager.getDefaultSharedPreferences(this).getString(PREF_GESTURE_LABEL, null)
+        return TrajectoryFiles.cleanLabel(stored.orEmpty())
+    }
+
+    private fun showGestureLabel() {
+        viewBinding.gestureLabelButton.text = getString(R.string.gesture_label, gestureLabel())
+    }
+
+    /** Asks for the name of the gesture the next trajectories belong to. */
+    private fun askForGestureLabel() {
+        if (fingerTracking.isTracking) return
+        val current = gestureLabel()
+        // The text field is made with the dialog's own colours: maize on blue.
+        val builder = MaterialAlertDialogBuilder(this)
+        val maize = ContextCompat.getColor(this, R.color.yellow)
+        val input = AppCompatEditText(builder.context).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            setSingleLine()
+            setHint(R.string.gesture_label_hint)
+            setTextColor(maize)
+            setHintTextColor(ContextCompat.getColor(context, R.color.dialogHint))
+            backgroundTintList = ColorStateList.valueOf(maize)
+            if (current != TrajectoryFiles.DEFAULT_LABEL) {
+                setText(current)
+                setSelection(current.length)
+            }
+        }
+        val margin = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP, 24f, resources.displayMetrics
+        ).toInt()
+        val container = FrameLayout(this).apply {
+            setPadding(margin, 0, margin, 0)
+            addView(input)
+        }
+        builder
+            .setBackground(ContextCompat.getDrawable(this, R.drawable.dialog_background))
+            .setTitle(R.string.gesture_label_dialog_title)
+            .setMessage(R.string.gesture_label_dialog_message)
+            .setView(container)
+            .setPositiveButton(R.string.save) { _, _ ->
+                PreferenceManager.getDefaultSharedPreferences(this).edit()
+                    .putString(PREF_GESTURE_LABEL, TrajectoryFiles.cleanLabel(input.text.toString()))
+                    .apply()
+                showGestureLabel()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    // ------------------------------------------------------------------------
+    // Screen state
+    // ------------------------------------------------------------------------
+    /**
+     * Shows what is being collected, whether a video or a trajectory is in progress and for how
+     * long, and flips the large button.
+     */
+    private fun updateCollectionUi() {
+        val tracking = fingerTracking.isTracking
+        val active = isRecordingVideo || tracking
+
+        viewBinding.modeLabel.setText(
+            if (collectingGestures) R.string.mode_gesture_collection else R.string.mode_data_collection
+        )
+
         viewBinding.startRecordingButton.isEnabled = true
         viewBinding.startRecordingButton.setText(
-            if (isRecordingVideo) R.string.stop_video else R.string.record_video
+            when {
+                isRecordingVideo -> R.string.stop_video
+                tracking -> R.string.stop_tracking
+                collectingGestures -> R.string.start_tracking
+                else -> R.string.record_video
+            }
         )
         viewBinding.startRecordingButton.backgroundTintList = ContextCompat.getColorStateList(
             this,
-            if (isRecordingVideo) R.color.red else R.color.green
+            if (active) R.color.red else R.color.green
         )
+
+        // What is collected cannot change in the middle of a video or a trajectory.
+        viewBinding.collectionModeButton.isEnabled = !active
+        viewBinding.collectionModeButton.alpha = if (active) 0.6f else 1f
+        viewBinding.collectionModeButton.setText(
+            if (collectingGestures) R.string.collect_finger_videos else R.string.collect_gesture_data
+        )
+        viewBinding.collectionModeButton.contentDescription = getString(
+            if (collectingGestures) {
+                R.string.collect_finger_videos_description
+            } else {
+                R.string.collect_gesture_data_description
+            }
+        )
+
+        val gestureViews = if (collectingGestures) View.VISIBLE else View.GONE
+        viewBinding.fingerOverlay.visibility = gestureViews
+        viewBinding.detectionStatus.visibility = gestureViews
+        viewBinding.gestureLabelButton.visibility = gestureViews
+        viewBinding.gestureLabelButton.isEnabled = !tracking
+        viewBinding.gestureLabelButton.alpha = if (tracking) 0.6f else 1f
 
         viewBinding.statusDot.backgroundTintList = ContextCompat.getColorStateList(
             this,
-            if (isRecordingVideo) R.color.red else R.color.white
+            if (active) R.color.red else R.color.white
         )
         viewBinding.statusText.setText(
-            if (isRecordingVideo) R.string.status_recording else R.string.status_ready
+            when {
+                isRecordingVideo -> R.string.status_recording
+                tracking -> R.string.status_tracking
+                else -> R.string.status_ready
+            }
         )
-        if (isRecordingVideo) {
+        if (active) {
             viewBinding.recordingTimer.base = SystemClock.elapsedRealtime()
             viewBinding.recordingTimer.visibility = View.VISIBLE
             viewBinding.recordingTimer.start()
@@ -271,5 +482,10 @@ class MainActivity : AppCompatActivity(), CameraHelper.Listener {
     private fun cameraPermissionGranted(): Boolean {
         return ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) ==
             PackageManager.PERMISSION_GRANTED
+    }
+
+    private companion object {
+        const val STATE_COLLECTING_GESTURES = "collecting_gestures"
+        const val PREF_GESTURE_LABEL = "gesture_label"
     }
 }

@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import com.developer27.madeline.datacollection.RecordingFiles
+import com.developer27.madeline.datacollection.TrajectoryFiles
 
 /** The Options screen. */
 class SettingsActivity : AppCompatActivity() {
@@ -32,17 +33,29 @@ class SettingsActivity : AppCompatActivity() {
             findPreference<Preference>("recordings_folder")?.apply {
                 summary = getString(R.string.pref_recordings_summary, RecordingFiles.RELATIVE_DIRECTORY)
                 setOnPreferenceClickListener {
-                    openRecordingsFolder()
+                    openFolder(RecordingFiles.RELATIVE_DIRECTORY)
+                    true
+                }
+            }
+
+            findPreference<Preference>("trajectories_folder")?.apply {
+                summary = getString(
+                    R.string.pref_trajectory_summary,
+                    TrajectoryFiles.IMAGE_DIRECTORY,
+                    TrajectoryFiles.POINTS_DIRECTORY
+                )
+                setOnPreferenceClickListener {
+                    openFolder(TrajectoryFiles.IMAGE_DIRECTORY)
                     true
                 }
             }
         }
 
-        /** Opens the recordings folder in the system Files app, when the phone has one. */
-        private fun openRecordingsFolder() {
+        /** Opens a folder of shared storage in the system Files app, when the phone has one. */
+        private fun openFolder(relativeDirectory: String) {
             val folder = DocumentsContract.buildDocumentUri(
                 "com.android.externalstorage.documents",
-                "primary:${RecordingFiles.RELATIVE_DIRECTORY}"
+                "primary:$relativeDirectory"
             )
             val intent = Intent(Intent.ACTION_VIEW)
                 .setDataAndType(folder, DocumentsContract.Document.MIME_TYPE_DIR)
@@ -51,7 +64,7 @@ class SettingsActivity : AppCompatActivity() {
             } catch (_: ActivityNotFoundException) {
                 Toast.makeText(
                     requireContext(),
-                    getString(R.string.recordings_folder_fallback, RecordingFiles.RELATIVE_DIRECTORY),
+                    getString(R.string.recordings_folder_fallback, relativeDirectory),
                     Toast.LENGTH_LONG
                 ).show()
             }

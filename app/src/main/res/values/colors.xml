@@ -12,6 +12,8 @@
     <color name="overlayDarkBlue">#CC00274C</color>
     <!-- Body text on dark blue -->
     <color name="lightText">#D6E2EE</color>
+    <!-- Example text in an empty text field of a dialog: maize, held back -->
+    <color name="dialogHint">#80FFCB05</color>
     <!-- Fill of placeholder panels -->
     <color name="placeholderFill">#14FFFFFF</color>
 

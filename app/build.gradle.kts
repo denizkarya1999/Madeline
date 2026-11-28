@@ -21,8 +21,14 @@ android {
         applicationId = "com.developer27.madeline"
         minSdk = 29
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+
+        // The Finger Recognition Model runs with PyTorch, whose library is large:
+        // ship it for 64-bit ARM phones only.
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
 
     signingConfigs {
@@ -62,6 +68,19 @@ android {
     buildFeatures {
         viewBinding = true
     }
+
+    androidResources {
+        // The model is read straight from the APK.
+        noCompress += "pt"
+    }
+
+    packaging {
+        // Compressed in the APK and unpacked when the app is installed: PyTorch's library is
+        // 76 MB otherwise.
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
 }
 
 dependencies {
@@ -72,6 +91,9 @@ dependencies {
 
     // Preferences (Options screen)
     implementation("androidx.preference:preference-ktx:1.2.1")
+
+    // Runs the YOLO26-based Finger Recognition Model (TorchScript .pt) on the phone
+    implementation("org.pytorch:pytorch_android:2.1.0")
 
     // Testing
     testImplementation("junit:junit:4.13.2")

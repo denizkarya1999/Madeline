@@ -4,9 +4,9 @@
     <!-- Declares that the app uses any type of camera (either front or back) -->
     <uses-feature android:name="android.hardware.camera.any" />
 
-    <!-- Permission to access the camera for the live preview and video recording.
-         Videos are recorded without audio and saved through MediaStore, so no
-         microphone or storage permission is needed. -->
+    <!-- Permission to access the camera for the live preview, video recording and finger
+         detection. Videos are recorded without audio, and videos and trajectories are saved
+         through MediaStore, so no microphone or storage permission is needed. -->
     <uses-permission android:name="android.permission.CAMERA" />
 
     <application
@@ -28,7 +28,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Inference mode: placeholder only in 1.0 -->
+        <!-- Inference mode: live finger detection and trajectory tracking -->
         <activity
             android:name=".InferenceActivity"
             android:screenOrientation="portrait" />

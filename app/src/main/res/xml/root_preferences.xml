@@ -12,13 +12,10 @@
             android:layout="@layout/preference_list_layout"
             android:title="@string/pref_recordings_title" />
 
-        <!-- Placeholder: trajectories for the ResNet-50-based Gesture Recognition Model -->
+        <!-- Implemented: trajectories for the ResNet-50-based Gesture Recognition Model -->
         <Preference
-            android:enabled="false"
-            android:key="trajectory_collection"
-            android:layout="@layout/preference_placeholder_layout"
-            android:selectable="false"
-            android:summary="@string/pref_trajectory_summary"
+            android:key="trajectories_folder"
+            android:layout="@layout/preference_list_layout"
             android:title="@string/pref_trajectory_title" />
     </PreferenceCategory>
 

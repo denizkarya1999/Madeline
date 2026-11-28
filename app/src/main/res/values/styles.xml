@@ -1,27 +1,5 @@
 <resources>
-    <!-- Heading above a panel on a dark blue screen -->
-    <style name="Madeline.SectionTitle" parent="">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">20dp</item>
-        <item name="android:layout_marginBottom">8dp</item>
-        <item name="android:textColor">@color/yellow</item>
-        <item name="android:textSize">18sp</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-
-    <!-- Dashed panel that stands in for something that is not implemented yet -->
-    <style name="Madeline.PlaceholderBox" parent="">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">88dp</item>
-        <item name="android:background">@drawable/placeholder_box</item>
-        <item name="android:gravity">center</item>
-        <item name="android:padding">14dp</item>
-        <item name="android:textColor">@color/lightText</item>
-        <item name="android:textSize">14sp</item>
-    </style>
-
+    <!-- Label and value of one row in the results panel of Inference mode -->
     <style name="Madeline.RowLabel" parent="">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
