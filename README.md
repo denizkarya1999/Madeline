@@ -20,7 +20,7 @@ none.
 
 | | |
 |---|---|
-| **Version** | 1.1 (version code 2) |
+| **Version** | 1.2 (version code 3) |
 | **Application ID** | `com.developer27.madeline` |
 | **Target device** | Google Pixel 8a (runs on 64-bit ARM phones with Android 10 or newer) |
 | **Developer** | Deniz K. Acikbas |
@@ -55,8 +55,9 @@ read. The project behind Madeline splits the problem in two:
    ResNet-50-based Gesture Recognition Model classifies that trajectory as a gesture.
 
 Both models need data before they can be trained. Madeline 1.0 collected the videos for the
-first model. That model is now trained, and Madeline 1.1 runs it on the phone to collect the
-trajectories for the second.
+first model. That model is now trained, and since version 1.1 Madeline runs it on the phone
+to collect the trajectories for the second. Version 1.2 ships the model retrained on pictures
+of several thousand more people.
 
 ## Features
 
@@ -125,9 +126,12 @@ The first three stages run in the app. The dashed part is not implemented yet.
 1. **Finger detection.** The
    [Madeline - Finger Tip Recognition Model](https://huggingface.co/denizkaryaacikbas/Madeline-Finger-Tip-Recognition-Model)
    is a YOLO26n detector with one class, `Finger`: a box around the tip of a raised index
-   finger. It was trained on the
+   finger. It was trained on two datasets together: the
    [Madeline - Finger Tip Recognition Dataset](https://huggingface.co/datasets/denizkaryaacikbas/Madeline-Finger-Tip-Recognition-Dataset),
-   which was made from videos recorded with Madeline 1.0. The app ships the TorchScript
+   which was made from videos recorded with Madeline 1.0, and its
+   [HaGRID Extension](https://huggingface.co/datasets/denizkaryaacikbas/Madeline-Finger-Tip-Recognition-Dataset-HaGRID-Extension),
+   15,460 pictures of 10,600 other people cut from the public HaGRID dataset and labelled
+   with the same rule. The app ships the TorchScript
    export (`madeline_finger_recognition_model.pt`, 10 MB) and runs it with PyTorch Mobile.
    Each frame is scaled to 360 x 640, padded with grey to the 384 x 640 input, and the most
    confident of the model's candidate boxes is the fingertip if its score is at least 0.25.
@@ -143,9 +147,11 @@ The first three stages run in the app. The dashed part is not implemented yet.
 4. **Gesture classification.** The ResNet-50-based Gesture Recognition Model will take that
    image. It has not been trained yet.
 
-On the validation images the Finger Recognition Model reaches a precision of 0.98, a recall
-of 0.98 and a mAP50 of 0.98. The training data shows one person, one phone and two indoor
-rooms, so expect weaker results in other settings; the
+On the validation images of the two datasets the Finger Recognition Model reaches a precision
+of 0.97, a recall of 0.96 and a mAP50 of 0.98. Tested the way the app uses it, it finds all 79
+fingertips in the test frames recorded with Madeline and 1,251 of 1,286 (97%) in test pictures
+of 1,013 people it has never seen. The model of version 1.1, trained on the recorded frames
+alone, found 519 of those 1,286 (40%). The
 [model card](https://huggingface.co/denizkaryaacikbas/Madeline-Finger-Tip-Recognition-Model)
 has the details.
 
@@ -172,13 +178,13 @@ phone was lying on a desk, camera down, so no finger is in view.
 1. Download the APK from the
    [latest release](https://github.com/denizkarya1999/Madeline/releases/latest). The file is
    named `Install Madeline <version>.apk`. GitHub replaces the spaces in file names with
-   dots, so version 1.1 arrives as `Install.Madeline.1.1.apk`.
+   dots, so version 1.2 arrives as `Install.Madeline.1.2.apk`.
 2. Install it in one of two ways:
    - **On the phone:** open the downloaded file and allow installation from that source when
      Android asks.
    - **From a computer with ADB:**
      ```bash
-     adb install -r Install.Madeline.1.1.apk
+     adb install -r Install.Madeline.1.2.apk
      ```
 3. Open Madeline and allow camera access.
 
@@ -374,6 +380,8 @@ docs/icon.svg                    The app icon as an SVG
 - [x] **1.1** Finger tracking between Start Tracking and Stop Tracking, with trajectory
       visualization
 - [x] **1.1** Trajectory data collection for the ResNet-50-based Gesture Recognition Model
+- [x] **1.2** Finger Recognition Model retrained on the collected frames together with
+      pictures of 10,600 more people (HaGRID extension)
 - [ ] Train the ResNet-50-based Gesture Recognition Model on trajectory images
 - [ ] Gesture classification with predicted gesture and confidence score
 - [ ] Local File Inference for images, videos and trajectory representations
@@ -390,3 +398,8 @@ after her, and her photos are on the About screen.
 ## Acknowledgment
 
 Madeline was developed for the **ECE 574 - Final Project**.
+
+The Finger Recognition Model was trained in part on pictures from
+[HaGRIDv2](https://github.com/hukenovs/hagrid) (Nuzhdin, Nagaev, Sautin, Kapitanov and
+Kvanchiani, 2024), which is distributed under the
+[HaGRID public license](https://github.com/hukenovs/hagrid/blob/master/license/en_us.pdf).

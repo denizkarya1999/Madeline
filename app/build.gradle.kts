@@ -21,8 +21,8 @@ android {
         applicationId = "com.developer27.madeline"
         minSdk = 29
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
 
         // The Finger Recognition Model runs with PyTorch, whose library is large:
         // ship it for 64-bit ARM phones only.
