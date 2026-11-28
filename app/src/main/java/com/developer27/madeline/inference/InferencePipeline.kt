@@ -1,38 +1,77 @@
 package com.developer27.madeline.inference
 
+import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.RectF
+import java.io.IOException
 
 /*
- * Contract for the future inference pipeline. Nothing in this file is implemented in
- * Madeline 1.0: there are no models, no inference engine and no predictions, real or simulated.
+ * The inference pipeline and what stands behind each stage.
  *
  *   camera frame
- *     -> FingerDetector      (YOLO26-based Finger Recognition Model)
- *     -> TrajectoryTracker   (between Start Tracking and Stop Tracking)
- *     -> TrajectoryEncoder   (trajectory as an image ResNet-50 can read)
- *     -> GestureClassifier   (ResNet-50-based Gesture Recognition Model)
+ *     -> FingerDetector      YOLO26-based Finger Recognition Model       FingerRecognition
+ *     -> TrajectoryTracker   between Start Tracking and Stop Tracking    TrajectoryRecorder
+ *     -> TrajectoryEncoder   trajectory as an image ResNet-50 can read   TrajectoryImage
+ *     -> GestureClassifier   ResNet-50-based Gesture Recognition Model   not trained yet
  */
 
-/** The two models the pipeline will need. */
-enum class InferenceModel(val displayName: String) {
-    FINGER_RECOGNITION("YOLO26-based Finger Recognition Model"),
-    GESTURE_RECOGNITION("ResNet-50-based Gesture Recognition Model")
+/** The two models of the pipeline and the file each one is shipped as. */
+enum class InferenceModel(val displayName: String, val assetFile: String) {
+    FINGER_RECOGNITION(
+        "YOLO26-based Finger Recognition Model",
+        "madeline_finger_recognition_model.pt"
+    ),
+    GESTURE_RECOGNITION(
+        "ResNet-50-based Gesture Recognition Model",
+        "madeline_gesture_recognition_model.pt"
+    )
 }
 
-/** Tells the app which models are installed. Version 1.0 ships none. */
+/** Tells the app which models this build ships with: a model is available when its file is in the APK. */
 object ModelAvailability {
-    fun isAvailable(model: InferenceModel): Boolean = when (model) {
-        InferenceModel.FINGER_RECOGNITION -> false
-        InferenceModel.GESTURE_RECOGNITION -> false
-    }
+    fun isAvailable(context: Context, model: InferenceModel): Boolean =
+        try {
+            context.assets.list("")?.contains(model.assetFile) == true
+        } catch (_: IOException) {
+            false
+        }
 }
 
-/** A finger located in one camera frame, in frame pixel coordinates. */
-data class FingerDetection(val box: RectF, val confidence: Float)
+/**
+ * A finger located in one camera frame. The box is given in fractions of the upright frame:
+ * 0, 0 is the top-left corner of the frame and 1, 1 its bottom-right corner.
+ */
+data class FingerDetection(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float,
+    val confidence: Float
+) {
+    val centerX: Float get() = (left + right) / 2f
+    val centerY: Float get() = (top + bottom) / 2f
+}
 
-/** One point of a finger trajectory. */
-data class TrajectoryPoint(val x: Float, val y: Float, val timestampNanos: Long)
+/** One point of a finger trajectory: the centre of the fingertip box, in fractions of the frame. */
+data class TrajectoryPoint(
+    val x: Float,
+    val y: Float,
+    val timestampNanos: Long,
+    val confidence: Float
+)
+
+/**
+ * The path of the fingertip between Start Tracking and Stop Tracking. [frameWidth] and
+ * [frameHeight] are the size of the upright camera frame the points are fractions of.
+ */
+data class Trajectory(
+    val points: List<TrajectoryPoint>,
+    val frameWidth: Int,
+    val frameHeight: Int
+) {
+    /** From the first point to the last. */
+    val durationNanos: Long
+        get() = if (points.size < 2) 0L else points.last().timestampNanos - points.first().timestampNanos
+}
 
 /** The gesture a trajectory was classified as. */
 data class GesturePrediction(val label: String, val confidence: Float)
@@ -44,17 +83,17 @@ interface FingerDetector {
 
 /** Builds the finger trajectory across consecutive frames. */
 interface TrajectoryTracker {
-    fun startTracking()
+    fun startTracking(frameWidth: Int, frameHeight: Int)
     fun addDetection(detection: FingerDetection, timestampNanos: Long)
-    fun stopTracking(): List<TrajectoryPoint>
+    fun stopTracking(): Trajectory
 }
 
 /** Turns a trajectory into the image representation the gesture model takes as input. */
 interface TrajectoryEncoder {
-    fun encode(trajectory: List<TrajectoryPoint>): Bitmap
+    fun encode(trajectory: Trajectory): Bitmap
 }
 
-/** Classifies an encoded trajectory as a gesture. */
+/** Classifies an encoded trajectory as a gesture. No implementation yet: the model is not trained. */
 interface GestureClassifier {
     fun classify(encodedTrajectory: Bitmap): GesturePrediction?
 }

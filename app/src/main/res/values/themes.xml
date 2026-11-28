@@ -5,6 +5,22 @@
         <item name="android:windowBackground">@color/darkBlue</item>
         <item name="android:statusBarColor">@color/darkBlue</item>
         <item name="android:navigationBarColor">@color/darkBlue</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Madeline.Dialog</item>
+    </style>
+
+    <!-- Dialogs in maize and blue: a blue panel (drawable/dialog_background) with maize title,
+         text field and buttons. The app's primary colour is that same blue, so inside a dialog
+         maize takes its place. -->
+    <style name="ThemeOverlay.Madeline.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorPrimary">@color/yellow</item>
+        <item name="colorSurface">@color/darkBlue</item>
+        <item name="colorOnSurface">@color/white</item>
+        <item name="colorOnSurfaceVariant">@color/lightText</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/Madeline.DialogTitle</item>
+    </style>
+
+    <style name="Madeline.DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textColor">@color/yellow</item>
     </style>
 
     <style name="Theme.Madeline" parent="Base.Theme.Madeline" />

@@ -112,13 +112,13 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- In memory of Madeline, the cat this app is named after -->
+            <!-- Madeline, the cat this app is named after -->
             <TextView
-                android:id="@+id/memorialTitle"
+                android:id="@+id/madelineTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="@string/about_memorial"
+                android:text="@string/about_cat_title"
                 android:textColor="@color/yellow"
                 android:textSize="22sp"
                 android:textStyle="bold|italic" />
@@ -127,7 +127,7 @@
                  the other two photos share that height in a column beside it. The weights
                  follow the photos' aspect ratios, so centerCrop trims next to nothing. -->
             <LinearLayout
-                android:id="@+id/memorialPhotos"
+                android:id="@+id/madelinePhotos"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -135,7 +135,7 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.imageview.ShapeableImageView
-                    android:id="@+id/memorialPhoto1"
+                    android:id="@+id/madelinePhoto1"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="8dp"
@@ -152,7 +152,7 @@
                     android:orientation="vertical">
 
                     <com.google.android.material.imageview.ShapeableImageView
-                        android:id="@+id/memorialPhoto3"
+                        android:id="@+id/madelinePhoto3"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
                         android:layout_marginBottom="8dp"
@@ -163,7 +163,7 @@
                         app:shapeAppearanceOverlay="@style/Madeline.RoundedPhoto" />
 
                     <com.google.android.material.imageview.ShapeableImageView
-                        android:id="@+id/memorialPhoto2"
+                        android:id="@+id/madelinePhoto2"
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
                         android:layout_weight="140"

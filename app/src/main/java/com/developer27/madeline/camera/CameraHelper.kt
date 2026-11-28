@@ -301,20 +301,33 @@ class CameraHelper(
     }
 
     /**
+     * The size of the camera picture as the preview shows it: upright. A sensor mounted at
+     * 90/270 degrees delivers a landscape buffer that is shown rotated, so its sides swap.
+     * Null until a camera has been chosen.
+     */
+    internal fun uprightFrameSize(): CaptureSettings.Dimensions? {
+        val size = previewSize ?: return null
+        val rotated = sensorOrientation % 180 != 0
+        return if (rotated) {
+            CaptureSettings.Dimensions(size.height, size.width)
+        } else {
+            CaptureSettings.Dimensions(size.width, size.height)
+        }
+    }
+
+    /**
      * Scales the view finder so the preview keeps the camera's aspect ratio and is shown in
      * full (letterboxed), instead of being stretched to fill the view. What is visible is
      * exactly what gets recorded. The activity is locked to portrait.
      */
     fun configureTransform() {
-        val size = previewSize ?: return
+        val frame = uprightFrameSize() ?: return
         val viewWidth = viewFinder.width.toFloat()
         val viewHeight = viewFinder.height.toFloat()
         if (viewWidth == 0f || viewHeight == 0f) return
 
-        // A sensor mounted at 90/270 degrees delivers a landscape buffer that is shown rotated.
-        val rotated = sensorOrientation % 180 != 0
-        val bufferWidth = (if (rotated) size.height else size.width).toFloat()
-        val bufferHeight = (if (rotated) size.width else size.height).toFloat()
+        val bufferWidth = frame.width.toFloat()
+        val bufferHeight = frame.height.toFloat()
 
         val scale = min(viewWidth / bufferWidth, viewHeight / bufferHeight)
         val matrix = Matrix()

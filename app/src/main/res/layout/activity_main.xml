@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Data Collection mode.
+    Data Collection mode, for one of the two models at a time.
     - Title bar on top.
     - Camera preview below it, letterboxed so the whole recorded frame is visible.
     - Options / Inference / About, the recording status and the zoom buttons over the preview.
-    - Record Video, the trajectory placeholder and Switch Camera at the bottom.
+    - Record Video (or Start Tracking), the button that changes between finger videos and
+      gesture data, and Switch Camera at the bottom.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -27,6 +28,13 @@
             android:id="@+id/viewFinder"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
+
+        <!-- The fingertip box and the tracked path, while gesture data is collected -->
+        <com.developer27.madeline.inference.FingerOverlayView
+            android:id="@+id/fingerOverlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
 
         <!-- Top Controls: Options, Inference and About buttons side by side -->
         <LinearLayout
@@ -131,6 +139,37 @@
                     android:textStyle="bold"
                     android:visibility="gone" />
             </LinearLayout>
+
+            <!-- Gesture data only: what the Finger Recognition Model sees in the preview -->
+            <TextView
+                android:id="@+id/detectionStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/status_pill"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="5dp"
+                android:text="@string/finger_model_loading"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <!-- Gesture data only: the label the next trajectory is saved under. Tap to change. -->
+            <TextView
+                android:id="@+id/gestureLabelButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/badge_yellow"
+                android:contentDescription="@string/gesture_label_description"
+                android:gravity="center"
+                android:minHeight="40dp"
+                android:paddingHorizontal="14dp"
+                android:textColor="@color/darkBlue"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="Gesture label: Circle" />
         </LinearLayout>
 
         <!-- Shown instead of the preview until camera access is granted -->
@@ -237,21 +276,20 @@
                 android:text="@string/record_video"
                 android:textColor="@android:color/white" />
 
-            <!-- Placeholder: trajectory data collection for the ResNet-50-based
-                 Gesture Recognition Model. Not implemented, so it stays disabled. -->
+            <!-- Changes what is collected: videos for the YOLO26-based Finger Recognition
+                 Model, or trajectories for the ResNet-50-based Gesture Recognition Model. -->
             <Button
-                android:id="@+id/trajectoryPlaceholderButton"
+                android:id="@+id/collectionModeButton"
                 android:layout_width="110dp"
                 android:layout_height="110dp"
                 android:layout_marginEnd="16dp"
-                android:alpha="0.6"
                 android:backgroundTint="@color/blue"
-                android:contentDescription="@string/trajectory_placeholder_description"
-                android:enabled="false"
+                android:contentDescription="@string/collect_gesture_data_description"
+                android:elevation="2dp"
                 android:padding="0dp"
-                android:text="@string/trajectory_placeholder"
+                android:text="@string/collect_gesture_data"
                 android:textColor="@android:color/white"
-                android:textSize="12sp" />
+                android:textSize="14sp" />
 
             <!-- Switch Camera Button -->
             <Button

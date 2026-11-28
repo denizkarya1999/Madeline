@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Panel of a dialog: the app's blue with a maize outline, so it stands out from a dark screen. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/darkBlue" />
+    <stroke
+        android:width="2dp"
+        android:color="@color/yellow" />
+    <corners android:radius="24dp" />
+</shape>
