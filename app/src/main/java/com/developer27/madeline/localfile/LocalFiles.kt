@@ -9,7 +9,6 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import androidx.activity.result.contract.ActivityResultContracts
-import java.io.ByteArrayOutputStream
 import java.io.IOException
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -18,9 +17,6 @@ import kotlin.math.roundToInt
 internal object LocalFiles {
     /** A picture with a longer side than this is made smaller while it is read. */
     const val MAX_SIDE = 1920
-
-    /** A text file longer than this is not a trajectory: a minute of tracking is a few kilobytes. */
-    const val MAX_TEXT_BYTES = 2 * 1024 * 1024
 
     /** The name of the file as the person knows it. */
     fun name(resolver: ContentResolver, uri: Uri): String {
@@ -51,23 +47,6 @@ internal object LocalFiles {
                 )
             }
         }
-
-    /** The text in [uri]. A file longer than [maxBytes] is refused. */
-    @Throws(IOException::class)
-    fun text(resolver: ContentResolver, uri: Uri, maxBytes: Int = MAX_TEXT_BYTES): String {
-        val stream = resolver.openInputStream(uri) ?: throw IOException("The file cannot be opened.")
-        val bytes = ByteArrayOutputStream()
-        stream.use {
-            val part = ByteArray(16 * 1024)
-            while (true) {
-                val read = it.read(part)
-                if (read < 0) break
-                bytes.write(part, 0, read)
-                if (bytes.size() > maxBytes) throw IOException("The file is too long to be a trajectory.")
-            }
-        }
-        return bytes.toString(Charsets.UTF_8.name())
-    }
 }
 
 /**

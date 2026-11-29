@@ -10,7 +10,7 @@ import com.developer27.madeline.inference.Trajectory
 import java.io.IOException
 
 /**
- * Saves the trajectories collected for the Gesture Recognition Model (see [TrajectoryFiles]).
+ * Saves the gesture trajectories collected in Data Collection mode (see [TrajectoryFiles]).
  *
  * Like the videos, the files go through MediaStore: they are visible to the gallery, to file
  * managers and over USB, need no storage permission, and stay on the phone when Madeline is

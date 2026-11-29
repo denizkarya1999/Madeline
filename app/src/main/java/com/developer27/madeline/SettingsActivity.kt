@@ -7,13 +7,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.CheckBoxPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
-import com.developer27.madeline.inference.GestureRecognition
 import com.developer27.madeline.trigger.AppTriggers
 
 /**
  * The Options screen. It is where the app is switched between its two modes, where the
- * triggers of air writing are defined, and where the two models are run on files of this
- * phone (Local File Inference).
+ * triggers of air writing are defined, and where each of the two models is run on files of
+ * this phone (Local File Inference).
  */
 class SettingsActivity : AppCompatActivity() {
 
@@ -55,12 +54,8 @@ class SettingsActivity : AppCompatActivity() {
             findPreference<Preference>("writing_triggers_screen")?.opens(TriggersActivity::class.java)
             findPreference<Preference>("local_finger_inference")
                 ?.opens(LocalFingerInferenceActivity::class.java)
-            findPreference<Preference>("local_gesture_inference")?.apply {
-                if (!GestureRecognition.isAvailable(requireContext())) {
-                    setSummary(R.string.pref_local_gesture_summary_not_trained)
-                }
-                opens(LocalGestureInferenceActivity::class.java)
-            }
+            findPreference<Preference>("local_handwriting_inference")
+                ?.opens(LocalHandwritingInferenceActivity::class.java)
         }
 
         override fun onResume() {

@@ -7,10 +7,10 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Where the data collected for the ResNet-50-based Gesture Recognition Model is stored and how
- * it is named.
+ * Where the gesture trajectories collected in Data Collection mode are stored and how they
+ * are named.
  *
- * Every trajectory is saved twice: as the image the model takes, and as the list of tracked
+ * Every trajectory is saved twice: as an image of its path, and as the list of tracked
  * points it was drawn from. Android keeps images and other files in different top folders, so
  * the two go to folders of the same name under Pictures and under Documents. Inside each there
  * is one folder for each gesture label, the layout image classification training expects.

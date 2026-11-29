@@ -9,13 +9,8 @@
          through MediaStore, so no microphone or storage permission is needed. -->
     <uses-permission android:name="android.permission.CAMERA" />
 
-    <!-- Air writing reads the path of the fingertip with ML Kit's digital ink recognition.
-         Its model is not in the APK: ML Kit downloads it once, which needs the internet. The
-         writing itself is read on the phone. ML Kit also sends Google figures on how it is
-         used, and its downloader brings three more permissions of its own with it: start at
-         boot, wake lock and foreground service. -->
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- The camera is the only permission. Both models are files in the APK and run on the
+         phone, so the app does not use the internet. -->
 
     <!-- A trigger opens an app the user chose for a written text. To offer the apps of the
          phone for that, Madeline asks to see the ones with an entry in the launcher. This is
@@ -58,13 +53,13 @@
             android:name=".TriggersActivity"
             android:screenOrientation="portrait" />
 
-        <!-- Local File Inference, opened from Options: the two models on files of this phone.
+        <!-- Local File Inference, opened from Options: each of the two models on files of this phone.
              The files are chosen in the system's file chooser, so no storage permission is needed. -->
         <activity
             android:name=".LocalFingerInferenceActivity"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".LocalGestureInferenceActivity"
+            android:name=".LocalHandwritingInferenceActivity"
             android:screenOrientation="portrait" />
 
         <activity android:name=".AboutMadelineActivity" />

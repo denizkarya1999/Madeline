@@ -2,63 +2,38 @@ package com.developer27.madeline
 
 import android.app.Activity
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
 import android.net.Uri
 import android.os.SystemClock
+import android.view.View
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.developer27.madeline.datacollection.TrajectoryFiles
-import com.developer27.madeline.inference.GesturePrediction
-import com.developer27.madeline.inference.GestureRecognition
-import com.developer27.madeline.inference.ModelWorker
-import com.developer27.madeline.inference.Trajectory
-import com.developer27.madeline.inference.TrajectoryImage
-import com.developer27.madeline.inference.TrajectoryPoint
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
- * Local File Inference on a phone. The files are written by the test and handed to the two
- * screens where the file chooser would hand them over, so nothing has to be chosen by hand.
+ * Local File Inference on a phone. The files are written by the test and handed to the screen
+ * where the file chooser would hand them over, so nothing has to be chosen by hand.
  *
  * No picture of a hand is kept with the tests, so the Finger Recognition Model is only shown
- * pictures without one here. The Gesture Recognition Model is not trained: the last test runs
- * the code that will ask it on a stand-in of three scores, the mean red, green and blue of its
- * input, which is kept with the tests and is not in the app.
+ * pictures without one here. The Handwriting Recognition Model is shown characters the test
+ * draws.
  */
 @RunWith(AndroidJUnit4::class)
 class LocalFileInferenceOnPhoneTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private lateinit var folder: File
-
-    // A circle, as a finger would be tracked drawing one in two seconds.
-    private val circle = Trajectory(
-        List(40) { index ->
-            val angle = 2 * Math.PI * index / 39
-            TrajectoryPoint(
-                0.5f + 0.2f * cos(angle).toFloat(),
-                0.5f + 0.15f * sin(angle).toFloat(),
-                7_000_000_000L + index * 50_000_000L,
-                0.9f
-            )
-        },
-        1080,
-        1920
-    )
 
     @Before
     fun makeFolder() {
@@ -118,108 +93,89 @@ class LocalFileInferenceOnPhoneTest {
         }
     }
 
-    // ---- Gesture Recognition Model ----
+    // ---- Handwriting Recognition Model ----
 
     @Test
-    fun aSavedPointsFileBecomesThePictureForTheModelAndNoGestureIsPredicted() {
-        val file = File(folder, "Madeline_Circle_20261128_143015_042.csv").apply {
-            writeText(TrajectoryFiles.csv(circle))
-        }
-        ActivityScenario.launch(LocalGestureInferenceActivity::class.java).use { screen ->
-            screen.onActivity { it.open(Uri.fromFile(file)) }
+    fun aHandwrittenCharacterIsRead() {
+        // A 7 in a dark pen on light paper, off the middle of the picture.
+        val seven = picture("seven.png", drawn(900, 700, Color.rgb(236, 232, 224), Color.rgb(30, 30, 60), 14f) {
+            moveTo(480f, 130f)
+            lineTo(740f, 130f)
+            lineTo(580f, 590f)
+        })
+        ActivityScenario.launch(LocalHandwritingInferenceActivity::class.java).use { screen ->
+            assertEquals("No file chosen yet", text(screen, R.id.resultTitle))
+            assertEquals(View.GONE, visibility(screen, R.id.inputPanel))
+            screen.onActivity { it.open(Uri.fromFile(seven)) }
 
-            val shown = await(screen) { it.shown } as LocalGestureInferenceActivity.Shown.Read
-            assertEquals(40, shown.points)
-            assertEquals(TrajectoryImage.SIZE, shown.input.width)
-            assertEquals(TrajectoryImage.SIZE, shown.input.height)
-            // The picture is the one the trajectory read back from the file is drawn as.
-            assertTrue(shown.input.sameAs(TrajectoryImage.encode(TrajectoryFiles.parse(file.readText())!!)))
-            assertTrue("A path is drawn", coloured(shown.input) > 500)
-
-            // The model is not trained, so there is nothing to predict and nothing is made up.
-            assertFalse(GestureRecognition.isAvailable(instrumentation.targetContext))
-            assertNull(shown.prediction)
-            assertEquals("No gesture predicted", text(screen, R.id.resultTitle))
+            val shown = await(screen) { it.shown } as LocalHandwritingInferenceActivity.Shown.Read
+            assertEquals('7', shown.readings.first().character)
+            assertEquals(900, shown.width)
+            assertEquals(700, shown.height)
+            assertTrue(text(screen, R.id.resultTitle).startsWith("Read as 7 · "))
             val detail = text(screen, R.id.resultDetail)
-            assertTrue(detail, detail.startsWith("Madeline_Circle_20261128_143015_042.csv · 40 points · 2.0 s\n"))
-            assertTrue(detail, detail.contains("is not trained yet"))
+            assertTrue(detail, detail.startsWith("seven.png · 900 × 700 pixels · model "))
+            assertTrue(detail, detail.contains("\nOther readings: "))
+            // The picture the model was given is shown beside the file.
+            assertEquals(View.VISIBLE, visibility(screen, R.id.inputPanel))
         }
     }
 
     @Test
-    fun aSavedTrajectoryImageIsTakenAsItIs() {
-        val saved = TrajectoryImage.encode(circle)
-        val file = picture("Madeline_Circle_20261128_143015_042.png", saved)
-        ActivityScenario.launch(LocalGestureInferenceActivity::class.java).use { screen ->
-            screen.onActivity { it.open(Uri.fromFile(file)) }
-
-            val shown = await(screen) { it.shown } as LocalGestureInferenceActivity.Shown.Read
-            assertNull(shown.points)
-            assertTrue(shown.input.sameAs(saved))
-            assertNull(shown.prediction)
-            assertEquals("No gesture predicted", text(screen, R.id.resultTitle))
+    fun lightWritingOnADarkGroundIsReadAsWell() {
+        // An L in chalk on a board.
+        val chalk = picture("chalk.png", drawn(640, 960, Color.rgb(20, 28, 24), Color.rgb(240, 240, 235), 70f) {
+            moveTo(200f, 160f)
+            lineTo(200f, 800f)
+            lineTo(500f, 800f)
+        })
+        ActivityScenario.launch(LocalHandwritingInferenceActivity::class.java).use { screen ->
+            screen.onActivity { it.open(Uri.fromFile(chalk)) }
+            val shown = await(screen) { it.shown } as LocalHandwritingInferenceActivity.Shown.Read
+            assertEquals('L', shown.readings.first().character)
         }
     }
 
     @Test
-    fun aPictureOfAnotherSizeIsFittedIntoTheSquareOnBlack() {
-        val file = picture("wide.png", solid(448, 224, Color.WHITE))
-        ActivityScenario.launch(LocalGestureInferenceActivity::class.java).use { screen ->
-            screen.onActivity { it.open(Uri.fromFile(file)) }
-
-            val shown = await(screen) { it.shown } as LocalGestureInferenceActivity.Shown.Read
-            assertEquals(TrajectoryImage.SIZE, shown.input.width)
-            assertEquals(TrajectoryImage.SIZE, shown.input.height)
-            // Twice as wide as high: it fills the middle half, with black above and below.
-            assertEquals(Color.WHITE, shown.input.getPixel(112, 112))
-            assertEquals(Color.WHITE, shown.input.getPixel(4, 112))
-            assertEquals(Color.BLACK, shown.input.getPixel(112, 20))
-            assertEquals(Color.BLACK, shown.input.getPixel(112, 204))
+    fun aPictureWithoutWritingIsNotRead() {
+        val empty = picture("paper.png", solid(800, 600, Color.rgb(236, 232, 224)))
+        ActivityScenario.launch(LocalHandwritingInferenceActivity::class.java).use { screen ->
+            screen.onActivity { it.open(Uri.fromFile(empty)) }
+            val shown = await(screen) { it.shown } as LocalHandwritingInferenceActivity.Shown.NoWriting
+            assertEquals(800, shown.width)
+            assertEquals("No writing found", text(screen, R.id.resultTitle))
+            assertEquals(View.GONE, visibility(screen, R.id.inputPanel))
         }
     }
 
     @Test
-    fun aTextFileThatIsNoTrajectoryIsRefused() {
-        val file = File(folder, "shopping.csv").apply { writeText("item,price\nmilk,2\n") }
-        ActivityScenario.launch(LocalGestureInferenceActivity::class.java).use { screen ->
+    fun aFileThatIsNoPictureIsRefusedByTheHandwritingScreen() {
+        val file = File(folder, "notes.png").apply { writeText("These are words, not a picture.") }
+        ActivityScenario.launch(LocalHandwritingInferenceActivity::class.java).use { screen ->
             screen.onActivity { it.open(Uri.fromFile(file)) }
-
-            assertTrue(await(screen) { it.shown } is LocalGestureInferenceActivity.Shown.Failed)
+            assertTrue(await(screen) { it.shown } is LocalHandwritingInferenceActivity.Shown.Failed)
             assertEquals("This file could not be read", text(screen, R.id.resultTitle))
-            assertEquals(
-                "shopping.csv · It is not a trajectory saved by Madeline.",
-                text(screen, R.id.resultDetail)
-            )
         }
     }
 
-    @Test
-    fun theCodeThatWillAskTheGestureModelRunsATorchScriptClassifier() {
-        val answers = ArrayList<GesturePrediction>()
-        var failure: Throwable? = null
-        val done = CountDownLatch(1)
-        ModelWorker.execute {
-            try {
-                // The stand-in is among the files of the tests, not among those of the app.
-                GestureRecognition.load(instrumentation.context.assets, "channel_means_model.pt", "channel_means_labels.txt")
-                for (colour in intArrayOf(Color.RED, Color.GREEN, Color.BLUE)) {
-                    answers.add(GestureRecognition.classify(solid(TrajectoryImage.SIZE, TrajectoryImage.SIZE, colour)))
-                }
-            } catch (error: Throwable) {
-                failure = error
+    /** A picture of one line drawn through [path] with a round pen [pen] pixels wide. */
+    private fun drawn(width: Int, height: Int, ground: Int, ink: Int, pen: Float, path: Path.() -> Unit): Bitmap =
+        solid(width, height, ground).also { bitmap ->
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = ink
+                style = Paint.Style.STROKE
+                strokeWidth = pen
+                strokeCap = Paint.Cap.ROUND
+                strokeJoin = Paint.Join.ROUND
             }
-            done.countDown()
+            Canvas(bitmap).drawPath(Path().apply(path), paint)
         }
-        assertTrue("The stand-in answered in time", done.await(60, TimeUnit.SECONDS))
-        failure?.let { throw AssertionError("The stand-in could not be asked", it) }
 
-        // Each plane reaches the model as its own colour, and the labels are in their order.
-        assertEquals(listOf("Red", "Green", "Blue"), answers.map { it.label })
-        // Red: the scores are (1 - 0.485) / 0.229, -0.456 / 0.224 and -0.406 / 0.225.
-        assertEquals(0.970f, answers[0].confidence, 0.005f)
+    private fun <A : Activity> visibility(screen: ActivityScenario<A>, id: Int): Int {
+        var visibility = -1
+        screen.onActivity { visibility = it.findViewById<View>(id).visibility }
+        return visibility
     }
-
-    // ---- Helpers ----
 
     private fun solid(width: Int, height: Int, colour: Int): Bitmap =
         Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).apply { eraseColor(colour) }
@@ -228,13 +184,6 @@ class LocalFileInferenceOnPhoneTest {
         File(folder, name).apply {
             outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
         }
-
-    /** How many pixels of [bitmap] are not black. */
-    private fun coloured(bitmap: Bitmap): Int {
-        val pixels = IntArray(bitmap.width * bitmap.height)
-        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-        return pixels.count { it != Color.BLACK }
-    }
 
     private fun <A : Activity> text(screen: ActivityScenario<A>, id: Int): String {
         var text = ""

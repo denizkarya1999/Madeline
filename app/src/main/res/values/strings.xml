@@ -11,9 +11,9 @@
     <string name="record_video">Record Video</string>
     <string name="stop_video">Stop Video</string>
     <string name="switch_camera">Switch Camera</string>
-    <string name="mode_gesture_collection">Data Collection · Gesture Recognition (ResNet-50)</string>
+    <string name="mode_gesture_collection">Data Collection · Gesture Trajectories</string>
     <string name="collect_gesture_data">Collect\nGesture Data</string>
-    <string name="collect_gesture_data_description">Switch to data collection for the ResNet-50-based Gesture Recognition Model</string>
+    <string name="collect_gesture_data_description">Switch to collecting gesture trajectories</string>
     <string name="collect_finger_videos">Collect\nFinger Videos</string>
     <string name="collect_finger_videos_description">Switch to data collection for the YOLO26-based Finger Recognition Model</string>
     <string name="status_ready">READY</string>
@@ -28,7 +28,7 @@
     <string name="grant_camera_access">Grant Camera Access</string>
     <string name="open_app_settings">Open App Settings</string>
 
-    <!-- Main screen: data collection for the Gesture Recognition Model -->
+    <!-- Main screen: collecting gesture trajectories -->
     <string name="gesture_label">Gesture label: %1$s</string>
     <string name="gesture_label_description">Change the gesture label</string>
     <string name="gesture_label_dialog_title">Gesture label</string>
@@ -59,7 +59,7 @@
     <!-- Inference screen: air writing -->
     <string name="no_prediction_yet">No Prediction Yet</string>
     <string name="air_writing_hint">Draw a capital letter or a digit.</string>
-    <string name="air_writing_hint_several">Draw capital letters or digits.\nEach tracking adds to the text.</string>
+    <string name="air_writing_hint_several">Draw capital letters or digits, one at a time.\nEach tracking adds one to the text.</string>
     <string name="start_writing">Start Writing</string>
     <string name="stop_writing">Stop Writing</string>
     <string name="stop_tracking_before_writing">Stop tracking before changing writing mode.</string>
@@ -78,17 +78,14 @@
     <string name="yes">Yes</string>
     <string name="no">No</string>
     <string name="writing_not_read">That was not read as a letter or digit. Draw it again.</string>
-    <string name="writing_not_read_several">That was not read as letters or digits. Draw it again.</string>
-    <string name="handwriting_model_not_ready">The handwriting model is not on the phone yet. It is downloaded once, over the internet.</string>
-    <string name="handwriting_model_downloading">Downloading the handwriting model…\nAir writing reads once it is on the phone.</string>
-    <string name="handwriting_model_failed">The handwriting model is not on the phone yet.\nIt needs the internet once.</string>
+    <string name="handwriting_model_error">The Handwriting Recognition Model could not run: %1$s</string>
 
     <!-- Options screen -->
     <string name="pref_category_mode">Mode</string>
     <string name="pref_mode_inference_title">Inference Mode</string>
     <string name="pref_mode_inference_summary">Finger detection, trajectory tracking and air writing on the live camera preview. The app opens in this mode unless you choose the other one.</string>
     <string name="pref_mode_data_collection_title">Data Collection Mode</string>
-    <string name="pref_mode_data_collection_summary">Records finger videos and gesture trajectories for training the two models.</string>
+    <string name="pref_mode_data_collection_summary">Records finger videos for training the Finger Recognition Model, and gesture trajectories.</string>
     <string name="pref_category_trajectory">Trajectory</string>
     <string name="pref_smoothing_title">Kalman Filter-Based Smoothing</string>
     <string name="pref_smoothing_summary_on">On. Every position of the fingertip goes through a Kalman filter, and the trajectory is drawn through them as a smooth curve.</string>
@@ -100,16 +97,13 @@
     <string name="pref_category_local_inference">Local File Inference</string>
     <string name="pref_local_finger_title">YOLO26-based Finger Recognition Model</string>
     <string name="pref_local_finger_summary">Finds the fingertip in an image or a video from this phone. Tap to choose one.</string>
-    <string name="pref_local_gesture_title">ResNet-50-based Gesture Recognition Model</string>
-    <string name="pref_local_gesture_summary">Classifies a saved trajectory as a gesture, from its image or from its CSV of points. Tap to choose one.</string>
-    <string name="pref_local_gesture_summary_not_trained">Reads a saved trajectory, from its image or from its CSV of points, into the picture the model takes. The model is not trained yet, so no gesture is predicted. Tap to choose a trajectory.</string>
+    <string name="pref_local_handwriting_title">ResNet-50-based Handwriting Recognition Model</string>
+    <string name="pref_local_handwriting_summary">Reads one handwritten capital letter or digit in an image from this phone. Tap to choose one.</string>
 
     <!-- Local File Inference screens -->
     <string name="mode_local_finger">Local File Inference · Finger Recognition (YOLO26)</string>
-    <string name="mode_local_gesture">Local File Inference · Gesture Recognition (ResNet-50)</string>
     <string name="choose_image">Choose Image</string>
     <string name="choose_video">Choose Video</string>
-    <string name="choose_points">Choose CSV</string>
     <string name="stop">Stop</string>
     <string name="local_picture_description">The chosen file</string>
     <string name="local_no_file">No file chosen yet</string>
@@ -124,18 +118,14 @@
     <string name="local_video_stopped">Stopped · finger in %1$d of %2$d frames</string>
     <string name="local_video_detail">%1$s · %2$s s · one frame every %3$d ms · model %4$d ms on average</string>
     <string name="local_video_no_frames">This video has no picture to look at.</string>
-    <string name="local_gesture_hint">Choose a saved trajectory: its image or its CSV of points.\n\nTrajectories recorded in Data Collection mode are in %1$s (images) and %2$s (CSV).</string>
-    <string name="gesture_predicted">Predicted gesture: %1$s · %2$d%%</string>
-    <string name="gesture_not_predicted">No gesture predicted</string>
-    <string name="gesture_not_trained">The ResNet-50-based Gesture Recognition Model is not trained yet. The picture is the trajectory as that model takes it: 224 × 224 pixels.</string>
-    <string name="gesture_model_input">The picture is the trajectory as the model took it: 224 × 224 pixels.</string>
-    <string name="gesture_result_detail">%1$s\n%2$s</string>
-    <string name="trajectory_from_image">%1$s · image of %2$d × %3$d pixels</string>
-    <plurals name="trajectory_from_points">
-        <item quantity="one">%1$s · %2$d point · %3$s s</item>
-        <item quantity="other">%1$s · %2$d points · %3$s s</item>
-    </plurals>
-    <string name="trajectory_not_read">It is not a trajectory saved by Madeline.</string>
+    <string name="mode_local_handwriting">Local File Inference · Handwriting (ResNet-50)</string>
+    <string name="local_handwriting_hint">Choose an image from this phone that shows one handwritten capital letter or digit on a plain background. The Handwriting Recognition Model reads it.</string>
+    <string name="local_handwriting_input">What the model is given</string>
+    <string name="local_handwriting_read">Read as %1$s · %2$d%%</string>
+    <string name="local_handwriting_detail">%1$s · %2$d × %3$d pixels · model %4$d ms\nOther readings: %5$s</string>
+    <string name="local_handwriting_other">%1$s %2$d%%</string>
+    <string name="local_handwriting_none">No writing found</string>
+    <string name="local_handwriting_none_detail">%1$s · %2$d × %3$d pixels\nNothing in this picture stands out from its background.</string>
 
     <!-- Triggers screen -->
     <string name="triggers_title">Triggers</string>

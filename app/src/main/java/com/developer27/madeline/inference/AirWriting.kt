@@ -1,31 +1,22 @@
 package com.developer27.madeline.inference
 
-import java.util.Locale
-
-/**
- * One point of a pen stroke: where the fingertip was, in pixels of the upright camera frame,
- * and when, in milliseconds since the writing began.
- */
-data class InkPoint(val x: Float, val y: Float, val timeMillis: Long)
-
 /**
  * Air writing as in RoFin: between Start Tracking and Stop Tracking the finger writes one
- * letter or one digit, and each one is added to the written text. As an option it may write
- * several in one go, such as CALL or 123. This object turns the path of the fingertip into the
- * pen stroke a handwriting model reads, and picks what was written out of what the model
- * read. No Android or ML Kit classes are used here, so it can be unit tested.
+ * capital letter or one digit, and each one may be added to the written text. This object
+ * turns the trajectory into the path the Handwriting Recognition Model is given a picture of,
+ * and picks what was written out of what the model read. No Android or PyTorch classes are
+ * used here, so it can be unit tested.
  *
  * The finger is the pen, and the pen is down from Start Tracking to Stop Tracking. A frame in
  * which the Finger Recognition Model does not find the finger adds no position, and the path
  * goes on at the next frame that shows it. However many frames that takes, the trajectory
- * stays one stroke: a missed detection never breaks it.
+ * stays one line: a missed detection never breaks it.
  */
 object AirWriting {
     /**
-     * Each stretch between two fingertip positions is drawn through this many points. A touch
-     * screen reports a pen about 60 times a second, the Finger Recognition Model the finger
-     * about 7 times, which turns every curve into a few straight lines. In the test on a phone
-     * the curves made no difference for one character and a small one for several at once.
+     * Each stretch between two fingertip positions is drawn through this many points. The
+     * Finger Recognition Model sees the finger about 7 times a second, which turns every
+     * curve into a few straight lines; the points in between round them again.
      */
     const val POINTS_PER_SEGMENT = 4
 
@@ -34,6 +25,20 @@ object AirWriting {
      * a finger held still, not writing.
      */
     const val MIN_EXTENT = 0.05f
+
+    /**
+     * A reading the model gives less than this probability is not taken: the path was no
+     * letter or digit the model knows. On air writing of real hands no right reading was
+     * below it, and some wrong ones were.
+     */
+    const val MIN_CONFIDENCE = 0.3f
+
+    /**
+     * Text is mostly letters or mostly digits. After a letter, a letter is taken this many
+     * times as likely as the model says, and after a digit a digit: a 5 written after 12 is
+     * not read as S that easily. The other kind is still read when the model is sure of it.
+     */
+    const val SAME_KIND_FACTOR = 3f
 
     /** Whether the fingertip moved far enough in [trajectory] to have written something. */
     fun moved(trajectory: Trajectory): Boolean {
@@ -45,86 +50,86 @@ object AirWriting {
     }
 
     /**
-     * The trajectory as the handwriting model takes it: one stroke, a smooth curve through
+     * The trajectory as the path that is drawn for the model: one line, a smooth curve through
      * every position of the fingertip, in pixels of the frame. Empty for an empty trajectory.
      * A smoothed trajectory is such a curve already and is taken as it is.
      */
-    fun strokes(trajectory: Trajectory): List<List<InkPoint>> {
-        val points = trajectory.points
-        if (points.isEmpty()) return emptyList()
-        val began = points.first().timestampNanos
-        val stroke = points.map { point ->
-            InkPoint(
-                point.x * trajectory.frameWidth,
-                point.y * trajectory.frameHeight,
-                (point.timestampNanos - began) / 1_000_000L
-            )
-        }
-        return listOf(if (trajectory.smoothed) stroke else smooth(stroke, POINTS_PER_SEGMENT))
+    fun path(trajectory: Trajectory): List<PathPoint> {
+        val line = trajectory.points.map { PathPoint(it.x * trajectory.frameWidth, it.y * trajectory.frameHeight) }
+        return if (trajectory.smoothed) line else smooth(line, POINTS_PER_SEGMENT)
     }
 
     /**
-     * A curve through every point of [stroke], with [pointsPerSegment] points for each stretch
-     * between two neighbours (a Catmull-Rom spline). The points of [stroke] stay where they
-     * are, and the time runs evenly from each one to the next.
+     * A curve through every point of [line], with [pointsPerSegment] points for each stretch
+     * between two neighbours (a Catmull-Rom spline). The points of [line] stay where they are.
      */
-    fun smooth(stroke: List<InkPoint>, pointsPerSegment: Int): List<InkPoint> {
-        if (stroke.size < 3 || pointsPerSegment < 2) return stroke
-        val curve = ArrayList<InkPoint>((stroke.size - 1) * pointsPerSegment + 1)
-        for (index in 0 until stroke.size - 1) {
-            val before = stroke[(index - 1).coerceAtLeast(0)]
-            val from = stroke[index]
-            val to = stroke[index + 1]
-            val after = stroke[(index + 2).coerceAtMost(stroke.size - 1)]
+    fun smooth(line: List<PathPoint>, pointsPerSegment: Int): List<PathPoint> {
+        if (line.size < 3 || pointsPerSegment < 2) return line
+        val curve = ArrayList<PathPoint>((line.size - 1) * pointsPerSegment + 1)
+        for (index in 0 until line.size - 1) {
+            val before = line[(index - 1).coerceAtLeast(0)]
+            val from = line[index]
+            val to = line[index + 1]
+            val after = line[(index + 2).coerceAtMost(line.size - 1)]
             for (step in 0 until pointsPerSegment) {
                 val t = step.toFloat() / pointsPerSegment
                 curve.add(
-                    InkPoint(
+                    PathPoint(
                         TrajectorySmoothing.catmullRom(before.x, from.x, to.x, after.x, t),
-                        TrajectorySmoothing.catmullRom(before.y, from.y, to.y, after.y, t),
-                        from.timeMillis + ((to.timeMillis - from.timeMillis) * t).toLong()
+                        TrajectorySmoothing.catmullRom(before.y, from.y, to.y, after.y, t)
                     )
                 )
             }
         }
-        curve.add(stroke.last())
+        curve.add(line.last())
         return curve
     }
 
     /**
-     * What was written, picked from the [readings] of the handwriting model (the most likely
-     * first), or null when none of them fits: one letter or digit, or with [several] a string
-     * of them such as CALL or 123.
+     * What was written after the text [before], picked from the [readings] of the model, or
+     * null when the model read no letter or digit in the path.
      *
-     * Whether a shape is a letter or a digit is the model's decision: its first reading that
-     * fits is taken. Letters are given as capitals, and one character is expected to be drawn
-     * as a capital or a digit. So a small letter that looks like its capital, as o does, is
-     * that capital. A small letter with a form of its own was not what was drawn: the model
-     * reads a 9 as g before it reads it as 9. The model's next capital or digit is taken then.
+     * Two pairs are drawn the same way in the air: O and 0 are a circle, I and 1 a stroke
+     * down. The model cannot tell them apart by their form, so each pair counts as one shape
+     * here and what the model gives the two is added up. Which of the two is meant is taken
+     * from the text: a letter after a letter, a digit after a digit and at the beginning.
+     * [append] corrects the beginning once the text shows what it is.
      */
-    fun written(readings: List<String>, several: Boolean): String? {
-        val fitting = readings
-            .map { reading -> reading.filterNot { it.isWhitespace() } }
-            .filter { text ->
-                text.isNotEmpty() && (several || text.length == 1) &&
-                    text.all { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' }
-            }
-        val first = fitting.firstOrNull() ?: return null
-        if (first.length == 1 && first[0] in 'a'..'z' && first[0] !in DRAWN_LIKE_THEIR_CAPITAL) {
-            fitting.firstOrNull { it.length == 1 && it[0] !in 'a'..'z' }?.let { return it }
+    fun written(readings: List<HandwritingReading>, before: String): String? {
+        val shapes = LinkedHashMap<Char, Float>()
+        for (reading in readings) {
+            val shape = DIGIT_OF_TWIN[reading.character] ?: reading.character
+            shapes[shape] = (shapes[shape] ?: 0f) + reading.probability
         }
-        return first.uppercase(Locale.ROOT)
+        val surest = shapes.values.maxOrNull() ?: return null
+        if (surest < MIN_CONFIDENCE) return null
+
+        val kind = kindOf(before)
+        val shape = shapes.maxByOrNull { (shape, probability) ->
+            val fits = kind != null && (shape in LETTER_OF_TWIN || isDigit(shape) == (kind == Kind.DIGITS))
+            if (fits) probability * SAME_KIND_FACTOR else probability
+        }!!.key
+        val letter = LETTER_OF_TWIN[shape]
+        // A twin follows the character before it as it stands, a digit when there is none.
+        val afterLetter = before.lastOrNull { isLetter(it) || isDigit(it) }?.let(::isLetter) ?: false
+        return (if (letter != null && afterLetter) letter else shape).toString()
     }
 
-    /** The small letters that have the form of their capital, only smaller. */
-    private const val DRAWN_LIKE_THEIR_CAPITAL = "ckopsuvwxyz"
-
     /**
-     * [text] with [written] added to it. A single letter or digit continues the text; a string
-     * of several stands apart from what came before it.
+     * [text] with the character [written] added to it.
+     *
+     * A text that so far is only circles and strokes down, such as 0 or 10, may be the
+     * beginning of OK or of 105. It is kept as digits until the first character that is no
+     * such shape shows what the text is, and then takes its kind: 0 and K give OK.
      */
-    fun append(text: String, written: String): String =
-        if (written.length > 1 && text.isNotEmpty()) "$text $written" else text + written
+    fun append(text: String, written: String): String {
+        val decides = written.singleOrNull()?.takeIf { (isLetter(it) || isDigit(it)) && !isTwin(it) }
+        if (decides == null || text.isEmpty() || !text.all(::isTwin)) return text + written
+        val beginning = text.map { twin ->
+            if (isLetter(decides)) LETTER_OF_TWIN[twin] ?: twin else DIGIT_OF_TWIN[twin] ?: twin
+        }
+        return beginning.joinToString("") + written
+    }
 
     /**
      * The text after one more trajectory was read as [written], or as nothing (null). When
@@ -138,4 +143,24 @@ object AirWriting {
             written == null -> text
             else -> append(text, written)
         }
+
+    private enum class Kind { LETTERS, DIGITS }
+
+    /**
+     * Whether [text] is letters or digits where it ends, or null when it does not say: an
+     * empty text, and one of only circles and strokes down.
+     */
+    private fun kindOf(text: String): Kind? {
+        val characters = text.filter { isLetter(it) || isDigit(it) }
+        if (characters.isEmpty() || characters.all(::isTwin)) return null
+        return if (isDigit(characters.last())) Kind.DIGITS else Kind.LETTERS
+    }
+
+    private fun isDigit(character: Char) = character in '0'..'9'
+    private fun isLetter(character: Char) = character in 'A'..'Z'
+    private fun isTwin(character: Char) = character in DIGIT_OF_TWIN || character in LETTER_OF_TWIN
+
+    /** The letters that are drawn like a digit, and that digit. */
+    private val DIGIT_OF_TWIN = mapOf('O' to '0', 'I' to '1')
+    private val LETTER_OF_TWIN = DIGIT_OF_TWIN.entries.associate { (letter, digit) -> digit to letter }
 }

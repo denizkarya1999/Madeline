@@ -65,13 +65,12 @@
             android:summary="@string/pref_local_finger_summary"
             android:title="@string/pref_local_finger_title" />
 
-        <!-- The ResNet-50-based Gesture Recognition Model on a saved trajectory.
-             SettingsActivity changes the summary while that model is not trained. -->
+        <!-- The ResNet-50-based Handwriting Recognition Model on an image -->
         <Preference
-            android:key="local_gesture_inference"
+            android:key="local_handwriting_inference"
             android:layout="@layout/preference_list_layout"
-            android:summary="@string/pref_local_gesture_summary"
-            android:title="@string/pref_local_gesture_title" />
+            android:summary="@string/pref_local_handwriting_summary"
+            android:title="@string/pref_local_handwriting_title" />
     </PreferenceCategory>
 
 </PreferenceScreen>

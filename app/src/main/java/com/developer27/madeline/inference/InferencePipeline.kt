@@ -10,33 +10,39 @@ import java.io.IOException
  *   camera frame
  *     -> FingerDetector      YOLO26-based Finger Recognition Model       FingerRecognition
  *     -> TrajectoryTracker   between Start Tracking and Stop Tracking    TrajectoryRecorder
- *     -> TrajectoryEncoder   trajectory as an image ResNet-50 can read   TrajectoryImage
- *     -> GestureClassifier   ResNet-50-based Gesture Recognition Model   GestureRecognition,
- *                                                                        not trained yet
  *
- * Local File Inference puts files of the phone through the same stages: an image or a video
- * through the first one, a saved trajectory through the last two.
+ * Local File Inference puts an image or a video of the phone through the first stage.
  *
- * Air writing reads the same trajectory as handwriting, one letter or digit for each
- * trajectory as RoFin does, or as an option several in one go:
+ * Air writing reads the trajectory as handwriting, one capital letter or digit for each
+ * trajectory as RoFin does:
  *
  *   trajectory
- *     -> AirWriting             the trajectory as pen strokes
- *     -> HandwritingRecognizer  ML Kit Digital Ink Recognition Model      HandwritingRecognition
+ *     -> AirWriting             the trajectory as one smooth path
+ *     -> HandwritingInput       the path drawn as the picture the model takes
+ *     -> HandwritingRecognizer  ResNet-50-based Handwriting Recognition Model   HandwritingRecognition
  *     -> AirWriting             what was written, picked from its readings and added to the text
- *     -> WritingTrigger         what the written text sets off: a call for a number, an
- *                               email for anything else, as in Xamera
+ *     -> WritingTrigger         what the written text sets off: the app of a trigger the
+ *                               user defined, or a call for a number
+ *
+ * Local File Inference also gives the Handwriting Recognition Model a picture of the phone.
+ *
+ * Those are the two models of the app. Both were trained for Madeline and are files in the APK.
+ *
+ * In Data Collection mode a trajectory is also saved as an image:
+ *
+ *   trajectory
+ *     -> TrajectoryEncoder      the path drawn on a square image            TrajectoryImage
  */
 
-/** The two models of the pipeline and the file each one is shipped as. */
+/** The models the app ships, and the file of each. */
 enum class InferenceModel(val displayName: String, val assetFile: String) {
     FINGER_RECOGNITION(
         "YOLO26-based Finger Recognition Model",
         "madeline_finger_recognition_model.pt"
     ),
-    GESTURE_RECOGNITION(
-        "ResNet-50-based Gesture Recognition Model",
-        "madeline_gesture_recognition_model.pt"
+    HANDWRITING_RECOGNITION(
+        "ResNet-50-based Handwriting Recognition Model",
+        "madeline_handwriting_recognition_model.pt"
     )
 }
 
@@ -92,9 +98,6 @@ data class Trajectory(
         get() = if (points.size < 2) 0L else points.last().timestampNanos - points.first().timestampNanos
 }
 
-/** The gesture a trajectory was classified as. */
-data class GesturePrediction(val label: String, val confidence: Float)
-
 /** Detects and localizes the finger in a camera frame. */
 interface FingerDetector {
     fun detect(frame: Bitmap): FingerDetection?
@@ -107,20 +110,16 @@ interface TrajectoryTracker {
     fun stopTracking(): Trajectory
 }
 
-/** Turns a trajectory into the image representation the gesture model takes as input. */
+/** Turns a trajectory into an image of its path. */
 interface TrajectoryEncoder {
     fun encode(trajectory: Trajectory): Bitmap
 }
 
-/** Classifies an encoded trajectory as a gesture. */
-interface GestureClassifier {
-    fun classify(encodedTrajectory: Bitmap): GesturePrediction?
-}
-
 /**
- * Reads a trajectory as handwriting that follows the text [before]. The answer arrives later:
- * what the writing may say, the most likely reading first, and nothing when it could not be read.
+ * Reads a trajectory as one handwritten character. The answer arrives later: every character
+ * the model knows with its probability, the most likely first, and nothing when the model
+ * could not read at all.
  */
 interface HandwritingRecognizer {
-    fun recognize(trajectory: Trajectory, before: String, onResult: (List<String>) -> Unit)
+    fun recognize(trajectory: Trajectory, onResult: (List<HandwritingReading>) -> Unit)
 }
