@@ -9,20 +9,18 @@ import org.pytorch.IValue
 import org.pytorch.Module
 import org.pytorch.PyTorchAndroid
 import org.pytorch.Tensor
-import java.util.concurrent.Executors
 
 /**
  * The YOLO26-based Finger Recognition Model: finds the tip of a raised index finger in a
  * picture.
  *
  * The model file is the TorchScript export of the training notebook and is loaded as it is.
- * It runs on one thread of its own: [execute] may be called from anywhere, [load] and [detect]
+ * It runs on the models' thread: [execute] may be called from anywhere, [load] and [detect]
  * only from inside [execute].
  */
 internal object FingerRecognition : FingerDetector {
     val MODEL_FILE = InferenceModel.FINGER_RECOGNITION.assetFile
 
-    private val worker = Executors.newSingleThreadExecutor { task -> Thread(task, "MadelineFingerModel") }
     private var model: Module? = null
     private val inputBuffer by lazy { Tensor.allocateFloatBuffer(FingerInput.SIZE) }
     private val inputTensor by lazy {
@@ -36,8 +34,8 @@ internal object FingerRecognition : FingerDetector {
     private var fitted: Bitmap? = null
     private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
 
-    /** Runs [work] on the model's thread. */
-    fun execute(work: () -> Unit) = worker.execute(work)
+    /** Runs [work] on the models' thread. */
+    fun execute(work: () -> Unit) = ModelWorker.execute(work)
 
     /** Loads the model if it is not loaded yet. The first call takes a moment. */
     fun load(context: Context) {

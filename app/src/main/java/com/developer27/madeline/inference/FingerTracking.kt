@@ -14,7 +14,7 @@ import com.developer27.madeline.camera.CaptureSettings
  * @param frameSize the size of the upright camera frame, or null while no camera is open
  */
 internal class FingerTracking(
-    context: Context,
+    private val context: Context,
     viewFinder: TextureView,
     private val overlay: FingerOverlayView,
     frameSize: () -> CaptureSettings.Dimensions?,
@@ -62,23 +62,32 @@ internal class FingerTracking(
     fun startTracking(): Boolean {
         if (!isRunning || !isReady) return false
         if (recorder.isTracking) return true
-        recorder.startTracking(frameWidth, frameHeight)
-        overlay.showTrajectory(recorder.points)
+        // The option is read here: a trajectory is smoothed from its first position or not at all.
+        val smoothing = SmoothingOption.isOn(context)
+        recorder.startTracking(frameWidth, frameHeight, smoothing)
+        overlay.showTrajectory(recorder.points, curved = smoothing)
         return true
     }
 
     /**
      * Ends the trajectory and returns it, or null when none was being tracked. The path stays
-     * on the overlay until the next trajectory starts.
+     * on the overlay until the next trajectory starts or [clearTrajectory] takes it away.
      */
     fun stopTracking(): Trajectory? {
         if (!recorder.isTracking) return null
         val trajectory = recorder.stopTracking()
+        // A smoothed trajectory is the curve itself by now.
         overlay.showTrajectory(trajectory.points)
         return trajectory
     }
 
-    private fun onResult(result: LiveFingerDetection.Result) {
+    /** Takes the path of the last trajectory off the overlay. One still being tracked stays. */
+    fun clearTrajectory() {
+        if (!recorder.isTracking) overlay.showTrajectory(emptyList())
+    }
+
+    /** What the model found in one frame of the preview. The tests on a phone call it too, in place of a finger. */
+    fun onResult(result: LiveFingerDetection.Result) {
         if (result.error != null) {
             isRunning = false
             if (recorder.isTracking) recorder.stopTracking()

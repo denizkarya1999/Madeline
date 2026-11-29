@@ -49,6 +49,8 @@ google-services.json
 /weights/
 # ...except the model the app ships with
 !app/src/main/assets/madeline_finger_recognition_model.pt
+# A stand-in without weights that the phone test runs the gesture model's code on (2 KB)
+!app/src/androidTest/assets/channel_means_model.pt
 
 # Android Studio / IntelliJ
 *.iml

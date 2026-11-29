@@ -3,7 +3,8 @@
     Data Collection mode, for one of the two models at a time.
     - Title bar on top.
     - Camera preview below it, letterboxed so the whole recorded frame is visible.
-    - Options / Inference / About, the recording status and the zoom buttons over the preview.
+    - Options / About, the recording status and the zoom buttons over the preview. Options is
+      where the app is switched to Inference mode.
     - Record Video (or Start Tracking), the button that changes between finger videos and
       gesture data, and Switch Camera at the bottom.
 -->
@@ -36,7 +37,7 @@
             android:layout_height="match_parent"
             android:visibility="gone" />
 
-        <!-- Top Controls: Options, Inference and About buttons side by side -->
+        <!-- Top Controls: Options and About buttons side by side -->
         <LinearLayout
             android:id="@+id/top_controls_container"
             android:layout_width="wrap_content"
@@ -54,17 +55,6 @@
                 android:backgroundTint="@color/yellow"
                 android:elevation="2dp"
                 android:text="@string/options"
-                android:textColor="@color/darkBlue"
-                android:textSize="16sp" />
-
-            <Button
-                android:id="@+id/inferenceButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_margin="6dp"
-                android:backgroundTint="@color/yellow"
-                android:elevation="2dp"
-                android:text="@string/inference"
                 android:textColor="@color/darkBlue"
                 android:textSize="16sp" />
 

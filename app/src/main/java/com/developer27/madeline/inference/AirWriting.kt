@@ -12,21 +12,15 @@ data class InkPoint(val x: Float, val y: Float, val timeMillis: Long)
  * Air writing as in RoFin: between Start Tracking and Stop Tracking the finger writes one
  * letter or one digit, and each one is added to the written text. As an option it may write
  * several in one go, such as CALL or 123. This object turns the path of the fingertip into the
- * pen strokes a handwriting model reads, and picks what was written out of what the model
+ * pen stroke a handwriting model reads, and picks what was written out of what the model
  * read. No Android or ML Kit classes are used here, so it can be unit tested.
  *
- * The finger is the pen. While the Finger Recognition Model sees the fingertip the pen is down.
- * When it has not seen it for longer than [PEN_LIFT_NANOS] (the hand closed, or left the
- * picture) the pen is lifted, and the next point begins a new stroke.
+ * The finger is the pen, and the pen is down from Start Tracking to Stop Tracking. A frame in
+ * which the Finger Recognition Model does not find the finger adds no position, and the path
+ * goes on at the next frame that shows it. However many frames that takes, the trajectory
+ * stays one stroke: a missed detection never breaks it.
  */
 object AirWriting {
-    /**
-     * The model looks at about 7 frames a second, so two neighbouring points lie about 140 ms
-     * apart. It misses the finger in a frame now and then, which doubles that. A gap this long
-     * is three or more frames without a finger: the writer has taken the finger away.
-     */
-    const val PEN_LIFT_NANOS = 500_000_000L
-
     /**
      * Each stretch between two fingertip positions is drawn through this many points. A touch
      * screen reports a pen about 60 times a second, the Finger Recognition Model the finger
@@ -50,37 +44,23 @@ object AirWriting {
         return maxOf(width, height) >= MIN_EXTENT * maxOf(trajectory.frameWidth, trajectory.frameHeight)
     }
 
-    /** The strokes of [trajectory], in the order they were written, as smooth curves. */
+    /**
+     * The trajectory as the handwriting model takes it: one stroke, a smooth curve through
+     * every position of the fingertip, in pixels of the frame. Empty for an empty trajectory.
+     * A smoothed trajectory is such a curve already and is taken as it is.
+     */
     fun strokes(trajectory: Trajectory): List<List<InkPoint>> {
         val points = trajectory.points
         if (points.isEmpty()) return emptyList()
         val began = points.first().timestampNanos
-        return split(points).map { stroke ->
-            smooth(
-                stroke.map { point ->
-                    InkPoint(
-                        point.x * trajectory.frameWidth,
-                        point.y * trajectory.frameHeight,
-                        (point.timestampNanos - began) / 1_000_000L
-                    )
-                },
-                POINTS_PER_SEGMENT
+        val stroke = points.map { point ->
+            InkPoint(
+                point.x * trajectory.frameWidth,
+                point.y * trajectory.frameHeight,
+                (point.timestampNanos - began) / 1_000_000L
             )
         }
-    }
-
-    /** Cuts the path wherever the finger was not seen for longer than [penLiftNanos]. */
-    fun split(points: List<TrajectoryPoint>, penLiftNanos: Long = PEN_LIFT_NANOS): List<List<TrajectoryPoint>> {
-        val strokes = ArrayList<List<TrajectoryPoint>>()
-        var from = 0
-        for (index in 1 until points.size) {
-            if (points[index].timestampNanos - points[index - 1].timestampNanos > penLiftNanos) {
-                strokes.add(points.subList(from, index))
-                from = index
-            }
-        }
-        if (from < points.size) strokes.add(points.subList(from, points.size))
-        return strokes
+        return listOf(if (trajectory.smoothed) stroke else smooth(stroke, POINTS_PER_SEGMENT))
     }
 
     /**
@@ -100,8 +80,8 @@ object AirWriting {
                 val t = step.toFloat() / pointsPerSegment
                 curve.add(
                     InkPoint(
-                        spline(before.x, from.x, to.x, after.x, t),
-                        spline(before.y, from.y, to.y, after.y, t),
+                        TrajectorySmoothing.catmullRom(before.x, from.x, to.x, after.x, t),
+                        TrajectorySmoothing.catmullRom(before.y, from.y, to.y, after.y, t),
                         from.timeMillis + ((to.timeMillis - from.timeMillis) * t).toLong()
                     )
                 )
@@ -146,10 +126,16 @@ object AirWriting {
     fun append(text: String, written: String): String =
         if (written.length > 1 && text.isNotEmpty()) "$text $written" else text + written
 
-    /** The Catmull-Rom spline through [b] at 0 and [c] at 1, with [a] before and [d] after them. */
-    private fun spline(a: Float, b: Float, c: Float, d: Float, t: Float): Float {
-        val t2 = t * t
-        val t3 = t2 * t
-        return 0.5f * (2f * b + (c - a) * t + (2f * a - 5f * b + 4f * c - d) * t2 + (3f * b - a - 3f * c + d) * t3)
-    }
+    /**
+     * The text after one more trajectory was read as [written], or as nothing (null). When
+     * readings are [adding] up, the reading is added to [text] and a trajectory that could not
+     * be read changes nothing. Otherwise the reading is all there is, and a trajectory that
+     * could not be read leaves nothing.
+     */
+    fun after(text: String, written: String?, adding: Boolean): String =
+        when {
+            !adding -> written.orEmpty()
+            written == null -> text
+            else -> append(text, written)
+        }
 }

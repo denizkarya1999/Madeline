@@ -24,12 +24,7 @@ class FingerOverlayView @JvmOverloads constructor(
 ) : View(context, attributes) {
     private var detection: FingerDetection? = null
     private var trajectory: List<TrajectoryPoint> = emptyList()
-
-    /**
-     * Above zero, the path is not drawn across a stretch in which the finger was not seen for
-     * longer than this: there the pen was lifted (see [AirWriting]). At zero the path is one line.
-     */
-    var penLiftNanos = 0L
+    private var curved = false
     private var frameWidth = 0
     private var frameHeight = 0
 
@@ -73,15 +68,24 @@ class FingerOverlayView @JvmOverloads constructor(
         invalidate()
     }
 
-    /** The path to draw. The list may grow afterwards; it is read again on every [show]. */
-    fun showTrajectory(points: List<TrajectoryPoint>) {
+    /**
+     * The path to draw. The list may grow afterwards; it is read again on every [show].
+     * With [curved] the points are joined by a spline, as a smoothed trajectory is, in place
+     * of straight lines.
+     */
+    fun showTrajectory(points: List<TrajectoryPoint>, curved: Boolean = false) {
         trajectory = points
+        this.curved = curved
         invalidate()
     }
+
+    /** The path that is drawn at the moment. */
+    internal val shownTrajectory: List<TrajectoryPoint> get() = trajectory
 
     fun clear() {
         detection = null
         trajectory = emptyList()
+        curved = false
         invalidate()
     }
 
@@ -94,19 +98,18 @@ class FingerOverlayView @JvmOverloads constructor(
         val shownWidth = shown[2]
         val shownHeight = shown[3]
 
-        val points = trajectory
+        val points = if (curved) TrajectorySmoothing.curve(trajectory) else trajectory
         if (points.isNotEmpty()) {
             path.rewind()
             points.forEachIndexed { index, point ->
                 val x = left + point.x * shownWidth
                 val y = top + point.y * shownHeight
-                val lifted = index == 0 || (penLiftNanos > 0L &&
-                    point.timestampNanos - points[index - 1].timestampNanos > penLiftNanos)
-                if (lifted) {
-                    // A stroke of one point would not show: a line to itself draws its round cap.
+                if (index == 0) {
+                    // A path of one point would not show: a line to itself draws its round cap.
                     path.moveTo(x, y)
                     path.lineTo(x, y)
                 } else {
+                    // One line through every position, also across frames that showed no finger.
                     path.lineTo(x, y)
                 }
             }
