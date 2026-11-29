@@ -11,7 +11,11 @@ import java.io.IOException
  *     -> FingerDetector      YOLO26-based Finger Recognition Model       FingerRecognition
  *     -> TrajectoryTracker   between Start Tracking and Stop Tracking    TrajectoryRecorder
  *     -> TrajectoryEncoder   trajectory as an image ResNet-50 can read   TrajectoryImage
- *     -> GestureClassifier   ResNet-50-based Gesture Recognition Model   not trained yet
+ *     -> GestureClassifier   ResNet-50-based Gesture Recognition Model   GestureRecognition,
+ *                                                                        not trained yet
+ *
+ * Local File Inference puts files of the phone through the same stages: an image or a video
+ * through the first one, a saved trajectory through the last two.
  *
  * Air writing reads the same trajectory as handwriting, one letter or digit for each
  * trajectory as RoFin does, or as an option several in one go:
@@ -20,7 +24,8 @@ import java.io.IOException
  *     -> AirWriting             the trajectory as pen strokes
  *     -> HandwritingRecognizer  ML Kit Digital Ink Recognition Model      HandwritingRecognition
  *     -> AirWriting             what was written, picked from its readings and added to the text
- *     -> WritingTrigger         what the written text sets off            not implemented yet
+ *     -> WritingTrigger         what the written text sets off: a call for a number, an
+ *                               email for anything else, as in Xamera
  */
 
 /** The two models of the pipeline and the file each one is shipped as. */
@@ -71,11 +76,16 @@ data class TrajectoryPoint(
 /**
  * The path of the fingertip between Start Tracking and Stop Tracking. [frameWidth] and
  * [frameHeight] are the size of the upright camera frame the points are fractions of.
+ *
+ * With Kalman Filter-Based Smoothing the trajectory is [smoothed]: its points are those of
+ * the curve through the filtered positions (see [TrajectorySmoothing]), several for each
+ * position of the fingertip, and not the positions as they were detected.
  */
 data class Trajectory(
     val points: List<TrajectoryPoint>,
     val frameWidth: Int,
-    val frameHeight: Int
+    val frameHeight: Int,
+    val smoothed: Boolean = false
 ) {
     /** From the first point to the last. */
     val durationNanos: Long
@@ -102,7 +112,7 @@ interface TrajectoryEncoder {
     fun encode(trajectory: Trajectory): Bitmap
 }
 
-/** Classifies an encoded trajectory as a gesture. No implementation yet: the model is not trained. */
+/** Classifies an encoded trajectory as a gesture. */
 interface GestureClassifier {
     fun classify(encodedTrajectory: Bitmap): GesturePrediction?
 }
@@ -113,9 +123,4 @@ interface GestureClassifier {
  */
 interface HandwritingRecognizer {
     fun recognize(trajectory: Trajectory, before: String, onResult: (List<String>) -> Unit)
-}
-
-/** Sets off what the written text stands for. No implementation yet. */
-interface WritingTrigger {
-    fun trigger(writtenText: String)
 }

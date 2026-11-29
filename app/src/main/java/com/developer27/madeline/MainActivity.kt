@@ -92,6 +92,14 @@ class MainActivity : AppCompatActivity(), CameraHelper.Listener, FingerTracking.
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The launcher starts this screen, the Data Collection mode. The app opens with the
+        // mode chosen in Options, which is Inference unless the user chose this one.
+        val mode = AppMode.current(this)
+        if (mode != AppMode.DATA_COLLECTION) {
+            startActivity(Intent(this, mode.screen))
+            finish()
+            return
+        }
         // Prevent screen from turning off
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
@@ -135,13 +143,10 @@ class MainActivity : AppCompatActivity(), CameraHelper.Listener, FingerTracking.
         viewBinding.collectionModeButton.setOnClickListener { setCollectingGestures(!collectingGestures) }
         viewBinding.gestureLabelButton.setOnClickListener { askForGestureLabel() }
 
-        // Set up the Switch Camera, Options, Inference, and About buttons.
+        // Set up the Switch Camera, Options, and About buttons.
         viewBinding.switchCameraButton.setOnClickListener { switchCamera() }
         viewBinding.optionsButton.setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
-        }
-        viewBinding.inferenceButton.setOnClickListener {
-            startActivity(Intent(this, InferenceActivity::class.java))
         }
         viewBinding.aboutButton.setOnClickListener {
             startActivity(Intent(this, AboutMadelineActivity::class.java))

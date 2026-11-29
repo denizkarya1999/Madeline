@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The track of a switch on a maize card: blue, lighter when off. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.55" android:color="@color/darkBlue" android:state_checked="true" />
+    <item android:alpha="0.3" android:color="@color/darkBlue" />
+</selector>

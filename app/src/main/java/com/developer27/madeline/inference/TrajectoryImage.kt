@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
+import kotlin.math.min
 
 /**
  * Draws a trajectory as the image the ResNet-50-based Gesture Recognition Model takes:
@@ -49,6 +51,23 @@ object TrajectoryImage : TrajectoryEncoder {
                 paint
             )
         }
+        return image
+    }
+
+    /**
+     * A saved trajectory image as the model takes it. One that [encode] drew is returned as it
+     * is. A picture of another size is fitted into the square in its proportions, on black.
+     */
+    fun fit(picture: Bitmap): Bitmap {
+        if (picture.width == SIZE && picture.height == SIZE) return picture
+        val image = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(image)
+        canvas.drawColor(Color.BLACK)
+        val scale = min(SIZE.toFloat() / picture.width, SIZE.toFloat() / picture.height)
+        val width = picture.width * scale
+        val height = picture.height * scale
+        val place = RectF((SIZE - width) / 2f, (SIZE - height) / 2f, (SIZE + width) / 2f, (SIZE + height) / 2f)
+        canvas.drawBitmap(picture, null, place, Paint(Paint.FILTER_BITMAP_FLAG))
         return image
     }
 

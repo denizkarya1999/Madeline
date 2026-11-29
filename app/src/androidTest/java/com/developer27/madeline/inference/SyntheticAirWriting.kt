@@ -21,8 +21,8 @@ internal object SyntheticAirWriting {
     /** How often the Finger Recognition Model sees the fingertip on a Pixel 8a, per second. */
     const val POSITIONS_PER_SECOND = 7.5f
 
-    /** The pause between two strokes when the hand is closed to lift the pen, in seconds. */
-    private const val PEN_LIFT_SECONDS = 0.8f
+    /** How long the finger is not seen between two strokes when it is hidden there, in seconds. */
+    private const val UNSEEN_SECONDS = 0.8f
 
     /** A letter is at most this high, and a word at most this wide, in pixels of the frame. */
     private const val MAX_HEIGHT = 600f
@@ -121,12 +121,13 @@ internal object SyntheticAirWriting {
     /**
      * The trajectory of [text] written from left to right at [speed] letter heights a second.
      *
-     * With [penLifts] the hand is closed between two strokes, so the model sees no finger there
-     * and each stroke stands alone. Without them the finger stays up all the time, as with the
-     * LED of RoFin, and the way from the end of a stroke to the start of the next one is part
-     * of the path.
+     * With [unseenBetweenStrokes] the model does not see the finger on the way from the end of
+     * one stroke to the start of the next (the hand is closed, or the detections are missing):
+     * no positions are recorded there, and the path goes straight on at the next stroke.
+     * Without it the finger is seen all the time, as the LED of RoFin is, and the way between
+     * the strokes is part of the path as it was moved.
      */
-    fun write(text: String, penLifts: Boolean, speed: Float, seed: Long, unsteadiness: Float = 5f): Trajectory {
+    fun write(text: String, unseenBetweenStrokes: Boolean, speed: Float, seed: Long, unsteadiness: Float = 5f): Trajectory {
         val strokes = ArrayList<List<FloatArray>>()
         var offset = 0f
         for (character in text) {
@@ -156,9 +157,9 @@ internal object SyntheticAirWriting {
             )
             time += interval
         }
-        if (penLifts) {
+        if (unseenBetweenStrokes) {
             for (stroke in inFrame) {
-                if (points.isNotEmpty()) time += (PEN_LIFT_SECONDS * 1e9f).toLong()
+                if (points.isNotEmpty()) time += (UNSEEN_SECONDS * 1e9f).toLong()
                 everyStep(stroke, step).forEach(::see)
             }
         } else {

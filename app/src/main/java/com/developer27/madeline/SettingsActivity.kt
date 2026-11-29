@@ -1,17 +1,20 @@
 package com.developer27.madeline
 
-import android.content.ActivityNotFoundException
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import android.provider.DocumentsContract
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.preference.CheckBoxPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
-import com.developer27.madeline.datacollection.RecordingFiles
-import com.developer27.madeline.datacollection.TrajectoryFiles
+import com.developer27.madeline.inference.GestureRecognition
+import com.developer27.madeline.trigger.AppTriggers
 
-/** The Options screen. */
+/**
+ * The Options screen. It is where the app is switched between its two modes, where the
+ * triggers of air writing are defined, and where the two models are run on files of this
+ * phone (Local File Inference).
+ */
 class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,47 +30,74 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     class SettingsFragment : PreferenceFragmentCompat() {
+        private companion object {
+            val MODE_PREFERENCES = mapOf(
+                "mode_inference" to AppMode.INFERENCE,
+                "mode_data_collection" to AppMode.DATA_COLLECTION
+            )
+        }
+
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             setPreferencesFromResource(R.xml.root_preferences, rootKey)
 
-            findPreference<Preference>("recordings_folder")?.apply {
-                summary = getString(R.string.pref_recordings_summary, RecordingFiles.RELATIVE_DIRECTORY)
-                setOnPreferenceClickListener {
-                    openFolder(RecordingFiles.RELATIVE_DIRECTORY)
-                    true
+            val current = AppMode.current(requireContext())
+            for ((key, mode) in MODE_PREFERENCES) {
+                findPreference<CheckBoxPreference>(key)?.apply {
+                    isChecked = mode == current
+                    // The tap is answered here; the check box itself is never toggled.
+                    setOnPreferenceChangeListener { _, _ ->
+                        openMode(mode)
+                        false
+                    }
                 }
             }
 
-            findPreference<Preference>("trajectories_folder")?.apply {
-                summary = getString(
-                    R.string.pref_trajectory_summary,
-                    TrajectoryFiles.IMAGE_DIRECTORY,
-                    TrajectoryFiles.POINTS_DIRECTORY
-                )
-                setOnPreferenceClickListener {
-                    openFolder(TrajectoryFiles.IMAGE_DIRECTORY)
-                    true
+            findPreference<Preference>("writing_triggers_screen")?.opens(TriggersActivity::class.java)
+            findPreference<Preference>("local_finger_inference")
+                ?.opens(LocalFingerInferenceActivity::class.java)
+            findPreference<Preference>("local_gesture_inference")?.apply {
+                if (!GestureRecognition.isAvailable(requireContext())) {
+                    setSummary(R.string.pref_local_gesture_summary_not_trained)
                 }
+                opens(LocalGestureInferenceActivity::class.java)
             }
         }
 
-        /** Opens a folder of shared storage in the system Files app, when the phone has one. */
-        private fun openFolder(relativeDirectory: String) {
-            val folder = DocumentsContract.buildDocumentUri(
-                "com.android.externalstorage.documents",
-                "primary:$relativeDirectory"
-            )
-            val intent = Intent(Intent.ACTION_VIEW)
-                .setDataAndType(folder, DocumentsContract.Document.MIME_TYPE_DIR)
-            try {
-                startActivity(intent)
-            } catch (_: ActivityNotFoundException) {
-                Toast.makeText(
-                    requireContext(),
-                    getString(R.string.recordings_folder_fallback, relativeDirectory),
-                    Toast.LENGTH_LONG
-                ).show()
+        override fun onResume() {
+            super.onResume()
+            // The triggers may have changed on their own screen.
+            val triggers = AppTriggers.load(requireContext())
+            findPreference<Preference>("writing_triggers_screen")?.summary =
+                if (triggers.isEmpty()) {
+                    getString(R.string.pref_triggers_summary_none)
+                } else {
+                    getString(R.string.pref_triggers_summary, triggers.joinToString(", ") { it.text })
+                }
+        }
+
+        private fun Preference.opens(screen: Class<out Activity>) {
+            setOnPreferenceClickListener {
+                startActivity(Intent(requireContext(), screen))
+                true
             }
+        }
+
+        /**
+         * Opens [mode] and remembers it as the mode the app opens with. The mode that is
+         * already open lies under this screen, so for that one this screen only closes.
+         */
+        private fun openMode(mode: AppMode) {
+            val activity = requireActivity()
+            if (mode == AppMode.current(activity)) {
+                activity.finish()
+                return
+            }
+            AppMode.choose(activity, mode)
+            // The screen of the other mode is closed with this one: Back then leaves the app.
+            startActivity(
+                Intent(activity, mode.screen)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            )
         }
     }
 }

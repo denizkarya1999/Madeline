@@ -1,6 +1,7 @@
 package com.developer27.madeline.datacollection
 
 import com.developer27.madeline.inference.Trajectory
+import com.developer27.madeline.inference.TrajectoryPoint
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -78,5 +79,41 @@ object TrajectoryFiles {
                 .append(trajectory.frameHeight).append('\n')
         }
         return text.toString()
+    }
+
+    /**
+     * Reads back what [csv] wrote: the trajectory of a saved points file, or null when [text]
+     * is not such a file. The times in the file are whole milliseconds and the positions tenths
+     * of a pixel, so the trajectory is the saved one to that precision.
+     */
+    fun parse(text: String): Trajectory? {
+        val lines = text.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+        // Files that went through a spreadsheet may start with a byte order mark.
+        if (lines.isEmpty() || lines.first().removePrefix("\uFEFF") != CSV_HEADER) return null
+
+        val points = ArrayList<TrajectoryPoint>(lines.size - 1)
+        var frameWidth = 0
+        var frameHeight = 0
+        for (line in lines.drop(1)) {
+            val fields = line.split(',')
+            if (fields.size != 6) return null
+            val time = fields[0].trim().toLongOrNull() ?: return null
+            val x = fields[1].trim().toFloatOrNull() ?: return null
+            val y = fields[2].trim().toFloatOrNull() ?: return null
+            val confidence = fields[3].trim().toFloatOrNull() ?: return null
+            val width = fields[4].trim().toIntOrNull() ?: return null
+            val height = fields[5].trim().toIntOrNull() ?: return null
+            if (width <= 0 || height <= 0 || !x.isFinite() || !y.isFinite() || !confidence.isFinite()) return null
+            if (points.isEmpty()) {
+                frameWidth = width
+                frameHeight = height
+            } else if (width != frameWidth || height != frameHeight) {
+                // One trajectory is tracked in one frame size.
+                return null
+            }
+            points.add(TrajectoryPoint(x / width, y / height, time * 1_000_000L, confidence))
+        }
+        if (points.isEmpty()) return null
+        return Trajectory(points, frameWidth, frameHeight)
     }
 }

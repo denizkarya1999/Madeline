@@ -16,31 +16,31 @@ class AirWritingTest {
         height
     )
 
-    // ---- Pen lifts ----
+    // ---- One stroke, whatever the detections ----
 
     @Test
-    fun `a path without a pause is one stroke`() {
-        val strokes = AirWriting.split(path(0, 1, 2, 3).points)
+    fun `the whole trajectory is one stroke`() {
+        val strokes = AirWriting.strokes(path(0, 1, 2, 3))
         assertEquals(1, strokes.size)
-        assertEquals(4, strokes[0].size)
+        // Four positions, each stretch between two of them drawn through four points.
+        assertEquals(3 * AirWriting.POINTS_PER_SEGMENT + 1, strokes[0].size)
     }
 
     @Test
-    fun `a frame or two without a finger does not lift the pen`() {
-        // 300 ms and 500 ms between two points: the model missed the finger, the writer did not lift it.
-        assertEquals(1, AirWriting.split(path(0, 1, 4, 5, 10).points).size)
-    }
-
-    @Test
-    fun `a longer pause lifts the pen and the next point begins a stroke`() {
-        val strokes = AirWriting.split(path(0, 1, 2, 8, 9, 20).points)
-        assertEquals(listOf(3, 2, 1), strokes.map { it.size })
-        assertEquals(8 * frame, strokes[1][0].timestampNanos)
+    fun `frames without a finger do not break the stroke`() {
+        // The model missed the finger for half a second, and later for more than a second.
+        val trajectory = path(0, 1, 2, 8, 9, 20)
+        val stroke = AirWriting.strokes(trajectory).single()
+        assertEquals(5 * AirWriting.POINTS_PER_SEGMENT + 1, stroke.size)
+        assertEquals(0.1f * 1000, stroke.first().x, 1e-3f)
+        assertEquals(0.35f * 1000, stroke.last().x, 1e-3f)
+        assertEquals(2000L, stroke.last().timeMillis)
+        // The path goes on from where the finger was last seen to where it is seen again.
+        assertTrue(stroke.zipWithNext().all { (from, to) -> to.x >= from.x })
     }
 
     @Test
     fun `no points give no strokes`() {
-        assertTrue(AirWriting.split(emptyList()).isEmpty())
         assertTrue(AirWriting.strokes(Trajectory(emptyList(), 1080, 1920)).isEmpty())
     }
 
@@ -96,15 +96,6 @@ class AirWritingTest {
         AirWriting.smooth(straight, 4).forEach { assertEquals(2f * it.x, it.y, 1e-3f) }
         val two = listOf(InkPoint(0f, 0f, 0L), InkPoint(10f, 10f, 100L))
         assertSame(two, AirWriting.smooth(two, 4))
-    }
-
-    @Test
-    fun `each stroke is smoothed on its own`() {
-        val strokes = AirWriting.strokes(path(0, 1, 2, 20, 21, 22))
-        assertEquals(2, strokes.size)
-        // The curve of the first stroke ends where its last point is, and does not lean towards the second.
-        assertEquals(0.2f * 1000, strokes[0].last().x, 1e-3f)
-        assertEquals(0.25f * 1000, strokes[1].first().x, 1e-3f)
     }
 
     // ---- What was written ----
@@ -187,5 +178,23 @@ class AirWritingTest {
     fun `several at once stand apart from the text before them`() {
         assertEquals("CALL", AirWriting.append("", "CALL"))
         assertEquals("CALL 123", AirWriting.append("CALL", "123"))
+    }
+
+    @Test
+    fun `while readings add up each trajectory adds to the text`() {
+        var text = ""
+        for (written in listOf("C", "A", "L", "L")) text = AirWriting.after(text, written, adding = true)
+        assertEquals("CALL", text)
+        // A trajectory that could not be read changes nothing.
+        assertEquals("CALL", AirWriting.after(text, null, adding = true))
+        assertEquals("CALL 911", AirWriting.after(text, "911", adding = true))
+    }
+
+    @Test
+    fun `otherwise each trajectory is the whole prediction`() {
+        assertEquals("A", AirWriting.after("C", "A", adding = false))
+        assertEquals("123", AirWriting.after("C", "123", adding = false))
+        // A trajectory that could not be read leaves no prediction.
+        assertEquals("", AirWriting.after("C", null, adding = false))
     }
 }

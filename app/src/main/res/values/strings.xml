@@ -3,11 +3,9 @@
     <string name="tagline">Let AI understand your gestures.</string>
     <string name="website_url" translatable="false">https://denizkarya1999.github.io/</string>
     <string name="app_icon_description">Madeline tabby cat icon</string>
-    <string name="under_development">Under development</string>
 
     <!-- Main screen: Data Collection mode -->
     <string name="options">Options</string>
-    <string name="inference">Inference</string>
     <string name="about">About</string>
     <string name="mode_data_collection">Data Collection · Finger Recognition (YOLO26)</string>
     <string name="record_video">Record Video</string>
@@ -55,43 +53,108 @@
     <string name="mode_inference">Inference · Finger Recognition (YOLO26)</string>
     <string name="start_tracking">Start Tracking</string>
     <string name="stop_tracking">Stop Tracking</string>
-    <string name="trajectory_image_description">The tracked finger trajectory as the image the Gesture Recognition Model takes</string>
-    <string name="trajectory_title">Trajectory</string>
-    <string name="trajectory_summary">%1$d points · %2$.1f s</string>
-    <string name="trajectory_tracking">Tracking…</string>
     <string name="trajectory_empty">No movement tracked</string>
-    <string name="predicted_gesture">Predicted gesture</string>
-    <string name="confidence_score">Confidence score</string>
-    <string name="no_value">—</string>
-    <string name="model_available">Available</string>
     <string name="model_not_available">Not available yet</string>
 
     <!-- Inference screen: air writing -->
-    <string name="air_writing_empty">Air writing: draw a capital letter or a digit.\nClose your hand to lift the pen.</string>
-    <string name="air_writing_empty_several">Air writing: draw capital letters or digits.\nClose your hand to lift the pen.</string>
+    <string name="no_prediction_yet">No Prediction Yet</string>
+    <string name="air_writing_hint">Draw a capital letter or a digit.</string>
+    <string name="air_writing_hint_several">Draw capital letters or digits.\nEach tracking adds to the text.</string>
+    <string name="start_writing">Start Writing</string>
+    <string name="stop_writing">Stop Writing</string>
+    <string name="stop_tracking_before_writing">Stop tracking before changing writing mode.</string>
+    <string name="clear_prediction">Clear the prediction</string>
+    <string name="clear_prediction_button" translatable="false">C</string>
     <string name="delete_last_character">Take back the last letter or digit</string>
-    <string name="clear_writing">Clear</string>
-    <string name="several_characters">Several letters or digits at once</string>
-    <string name="trigger_title">Trigger for the written text</string>
+    <string name="several_characters">Several letters or digits</string>
+    <string name="trigger_opening">%1$s · opening %2$s</string>
+    <string name="trigger_app_missing">%1$s is not on this phone any more. Choose another app for %2$s under Options.</string>
+    <string name="trigger_call">Call Number</string>
+    <string name="trigger_call_question">Do you wish to call the number %1$s?\n\nThe phone app opens with the number. You start the call there.</string>
+    <string name="trigger_no_app">No app on this phone can do that.</string>
+    <string name="trigger_undefined">No Trigger</string>
+    <string name="trigger_undefined_question">Nothing opens yet when you write %1$s.\n\nDo you wish to choose an app for it?</string>
+    <string name="trigger_too_long">Nothing opens when you write %1$s. A trigger has at most %2$d letters or digits.</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
     <string name="writing_not_read">That was not read as a letter or digit. Draw it again.</string>
     <string name="writing_not_read_several">That was not read as letters or digits. Draw it again.</string>
     <string name="handwriting_model_not_ready">The handwriting model is not on the phone yet. It is downloaded once, over the internet.</string>
-    <string name="handwriting_model_checking">Checking…</string>
-    <string name="handwriting_model_downloading">Downloading…</string>
-    <string name="handwriting_model_failed">Needs internet once</string>
+    <string name="handwriting_model_downloading">Downloading the handwriting model…\nAir writing reads once it is on the phone.</string>
+    <string name="handwriting_model_failed">The handwriting model is not on the phone yet.\nIt needs the internet once.</string>
 
     <!-- Options screen -->
-    <string name="pref_category_data_collection">Data Collection</string>
-    <string name="pref_recordings_title">Finger Recognition videos</string>
-    <string name="pref_recordings_summary">Recordings for the YOLO26-based Finger Recognition Model are saved to %1$s on this phone. Tap to open the folder.</string>
-    <string name="recordings_folder_fallback">Open %1$s in a file manager to see your files.</string>
-    <string name="pref_trajectory_title">Gesture Recognition trajectories</string>
-    <string name="pref_trajectory_summary">Trajectory images for the ResNet-50-based Gesture Recognition Model are saved to %1$s on this phone, in one folder for each gesture label. The tracked points are saved as CSV files to %2$s. Tap to open the images folder.</string>
+    <string name="pref_category_mode">Mode</string>
+    <string name="pref_mode_inference_title">Inference Mode</string>
+    <string name="pref_mode_inference_summary">Finger detection, trajectory tracking and air writing on the live camera preview. The app opens in this mode unless you choose the other one.</string>
+    <string name="pref_mode_data_collection_title">Data Collection Mode</string>
+    <string name="pref_mode_data_collection_summary">Records finger videos and gesture trajectories for training the two models.</string>
+    <string name="pref_category_trajectory">Trajectory</string>
+    <string name="pref_smoothing_title">Kalman Filter-Based Smoothing</string>
+    <string name="pref_smoothing_summary_on">On. Every position of the fingertip goes through a Kalman filter, and the trajectory is drawn through them as a smooth curve.</string>
+    <string name="pref_smoothing_summary_off">Off. The trajectory is straight lines from one detected position of the fingertip to the next.</string>
+    <string name="pref_category_triggers">Triggers</string>
+    <string name="pref_triggers_title">Written text opens an app</string>
+    <string name="pref_triggers_summary_none">Define what you write in the air to open an app of this phone, for example C for the phone app. No trigger is defined yet. Tap to add one.</string>
+    <string name="pref_triggers_summary">Writing one of these in the air opens the app you chose for it: %1$s. Tap to add or change triggers.</string>
     <string name="pref_category_local_inference">Local File Inference</string>
     <string name="pref_local_finger_title">YOLO26-based Finger Recognition Model</string>
-    <string name="pref_local_finger_summary">Future finger detection in local images or videos.</string>
+    <string name="pref_local_finger_summary">Finds the fingertip in an image or a video from this phone. Tap to choose one.</string>
     <string name="pref_local_gesture_title">ResNet-50-based Gesture Recognition Model</string>
-    <string name="pref_local_gesture_summary">Future gesture classification from local trajectory representations.</string>
+    <string name="pref_local_gesture_summary">Classifies a saved trajectory as a gesture, from its image or from its CSV of points. Tap to choose one.</string>
+    <string name="pref_local_gesture_summary_not_trained">Reads a saved trajectory, from its image or from its CSV of points, into the picture the model takes. The model is not trained yet, so no gesture is predicted. Tap to choose a trajectory.</string>
+
+    <!-- Local File Inference screens -->
+    <string name="mode_local_finger">Local File Inference · Finger Recognition (YOLO26)</string>
+    <string name="mode_local_gesture">Local File Inference · Gesture Recognition (ResNet-50)</string>
+    <string name="choose_image">Choose Image</string>
+    <string name="choose_video">Choose Video</string>
+    <string name="choose_points">Choose CSV</string>
+    <string name="stop">Stop</string>
+    <string name="local_picture_description">The chosen file</string>
+    <string name="local_no_file">No file chosen yet</string>
+    <string name="local_working">Looking at %1$s…</string>
+    <string name="local_no_picker">No app on this phone can choose a file.</string>
+    <string name="local_file_failed">This file could not be read</string>
+    <string name="local_file_failed_detail">%1$s · %2$s</string>
+    <string name="local_finger_hint">Choose an image or a video from this phone. The Finger Recognition Model looks for the fingertip in it.\n\nVideos recorded in Data Collection mode are in %1$s.</string>
+    <string name="local_image_detail">%1$s · %2$d × %3$d pixels · model %4$d ms</string>
+    <string name="local_video_frame">Frame %1$d of %2$d · finger in %3$d</string>
+    <string name="local_video_done">Finger in %1$d of %2$d frames</string>
+    <string name="local_video_stopped">Stopped · finger in %1$d of %2$d frames</string>
+    <string name="local_video_detail">%1$s · %2$s s · one frame every %3$d ms · model %4$d ms on average</string>
+    <string name="local_video_no_frames">This video has no picture to look at.</string>
+    <string name="local_gesture_hint">Choose a saved trajectory: its image or its CSV of points.\n\nTrajectories recorded in Data Collection mode are in %1$s (images) and %2$s (CSV).</string>
+    <string name="gesture_predicted">Predicted gesture: %1$s · %2$d%%</string>
+    <string name="gesture_not_predicted">No gesture predicted</string>
+    <string name="gesture_not_trained">The ResNet-50-based Gesture Recognition Model is not trained yet. The picture is the trajectory as that model takes it: 224 × 224 pixels.</string>
+    <string name="gesture_model_input">The picture is the trajectory as the model took it: 224 × 224 pixels.</string>
+    <string name="gesture_result_detail">%1$s\n%2$s</string>
+    <string name="trajectory_from_image">%1$s · image of %2$d × %3$d pixels</string>
+    <plurals name="trajectory_from_points">
+        <item quantity="one">%1$s · %2$d point · %3$s s</item>
+        <item quantity="other">%1$s · %2$d points · %3$s s</item>
+    </plurals>
+    <string name="trajectory_not_read">It is not a trajectory saved by Madeline.</string>
+
+    <!-- Triggers screen -->
+    <string name="triggers_title">Triggers</string>
+    <string name="triggers_explanation">A trigger is a text you write in the air and the app it opens. In Inference mode tap Start Writing, write the text one letter or digit at a time, and tap Stop Writing: the app opens.</string>
+    <string name="triggers_empty">No triggers yet.\n\nAdd one, for example C for the phone app, MES for your messages or 1MG for a chat app.</string>
+    <string name="add_trigger">Add Trigger</string>
+    <string name="trigger_opens">opens</string>
+    <string name="trigger_description">Writing %1$s opens %2$s. Tap to choose another app.</string>
+    <string name="trigger_app_gone">%1$s (not on this phone any more)</string>
+    <string name="remove_trigger">Remove the trigger %1$s</string>
+    <string name="trigger_text_dialog_title">What do you write?</string>
+    <string name="trigger_text_dialog_message">Letters and digits, at most %1$d, for example C, MES or 1MG. Air writing reads capitals, so the text is kept in capitals.\n\nI and 1 are drawn the same way and count as the same. So do O and 0.</string>
+    <string name="trigger_text_hint">For example MES</string>
+    <string name="trigger_text_empty">A trigger needs at least one letter or digit.</string>
+    <string name="next">Next</string>
+    <string name="trigger_app_dialog_title">Which app does %1$s open?</string>
+    <string name="trigger_no_apps">No apps were found on this phone.</string>
+    <string name="trigger_saved">%1$s opens %2$s</string>
+    <string name="trigger_removed">%1$s removed</string>
 
     <!-- About screen -->
     <string name="about_header">About Madeline</string>

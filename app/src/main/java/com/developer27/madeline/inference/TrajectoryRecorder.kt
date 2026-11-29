@@ -6,34 +6,62 @@ import kotlin.math.max
  * Collects the fingertip positions between Start Tracking and Stop Tracking. A frame in which
  * no finger was found adds nothing, so the path simply continues at the next frame that shows
  * one. Used from one thread only.
+ *
+ * With Kalman Filter-Based Smoothing every position goes through the Kalman filter as it
+ * comes in, and the trajectory handed out at the end is the curve through the filtered
+ * positions (see [TrajectorySmoothing]).
  */
 class TrajectoryRecorder : TrajectoryTracker {
     private val recorded = ArrayList<TrajectoryPoint>()
+    private val filter = PointKalmanFilter()
     private var frameWidth = 0
     private var frameHeight = 0
 
     var isTracking = false
         private set
 
-    /** The points tracked so far. The list grows while tracking goes on. */
+    /** Whether the trajectory being tracked, or tracked last, is smoothed. */
+    var isSmoothing = false
+        private set
+
+    /**
+     * The positions tracked so far, filtered when the trajectory is smoothed. The list grows
+     * while tracking goes on.
+     */
     val points: List<TrajectoryPoint> get() = recorded
 
-    override fun startTracking(frameWidth: Int, frameHeight: Int) {
+    /** Starts a trajectory of the positions as they are detected. */
+    override fun startTracking(frameWidth: Int, frameHeight: Int) = startTracking(frameWidth, frameHeight, false)
+
+    fun startTracking(frameWidth: Int, frameHeight: Int, smoothing: Boolean) {
         require(frameWidth > 0 && frameHeight > 0) { "The frame is empty." }
         recorded.clear()
+        filter.reset()
         this.frameWidth = frameWidth
         this.frameHeight = frameHeight
+        isSmoothing = smoothing
         isTracking = true
     }
 
     override fun addDetection(detection: FingerDetection, timestampNanos: Long) {
         if (!isTracking) return
-        recorded.add(TrajectoryPoint(detection.centerX, detection.centerY, timestampNanos, detection.confidence))
+        var x = detection.centerX
+        var y = detection.centerY
+        if (isSmoothing) {
+            filter.filter(x, y)
+            x = filter.filteredX
+            y = filter.filteredY
+        }
+        recorded.add(TrajectoryPoint(x, y, timestampNanos, detection.confidence))
     }
 
     override fun stopTracking(): Trajectory {
         isTracking = false
-        return Trajectory(recorded.toList(), frameWidth, frameHeight)
+        return if (isSmoothing) {
+            Trajectory(TrajectorySmoothing.curve(recorded), frameWidth, frameHeight, smoothed = true)
+        } else {
+            Trajectory(recorded.toList(), frameWidth, frameHeight)
+        }
     }
 }
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The text of a trigger on its maize card: the app's blue, with the text in maize on it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/darkBlue" />
+    <corners android:radius="8dp" />
+</shape>

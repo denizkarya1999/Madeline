@@ -3,6 +3,8 @@ package com.developer27.madeline.datacollection
 import com.developer27.madeline.inference.Trajectory
 import com.developer27.madeline.inference.TrajectoryPoint
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
@@ -77,5 +79,57 @@ class TrajectoryFilesTest {
         val csv = TrajectoryFiles.csv(Trajectory(emptyList(), 1080, 1920))
         assertEquals(TrajectoryFiles.CSV_HEADER + "\n", csv)
         assertTrue(TrajectoryFiles.MIN_POINTS >= 2)
+    }
+
+    // ---- Reading a points file back (Local File Inference) ----
+
+    private val tracked = Trajectory(
+        listOf(
+            TrajectoryPoint(0.25f, 0.5f, 5_000_000_000L, 0.91f),
+            TrajectoryPoint(0.5f, 0.25f, 5_240_000_000L, 0.874f),
+            TrajectoryPoint(0.75f, 0.75f, 5_515_000_000L, 0.6f)
+        ),
+        1080,
+        1920
+    )
+
+    @Test
+    fun `a saved points file is read back as the trajectory it was written from`() {
+        val read = TrajectoryFiles.parse(TrajectoryFiles.csv(tracked))
+
+        assertNotNull(read)
+        assertEquals(1080, read!!.frameWidth)
+        assertEquals(1920, read.frameHeight)
+        assertEquals(3, read.points.size)
+        // The file keeps the time since the first point, in milliseconds.
+        assertEquals(listOf(0L, 240_000_000L, 515_000_000L), read.points.map { it.timestampNanos })
+        assertEquals(515_000_000L, read.durationNanos)
+        tracked.points.zip(read.points).forEach { (saved, back) ->
+            assertEquals(saved.x, back.x, 0.0001f)
+            assertEquals(saved.y, back.y, 0.0001f)
+            assertEquals(saved.confidence, back.confidence, 0.001f)
+        }
+    }
+
+    @Test
+    fun `a points file that went through another program is still read`() {
+        val changed = "\uFEFF" + TrajectoryFiles.csv(tracked).replace("\n", "\r\n") + "\r\n\r\n"
+
+        assertEquals(3, TrajectoryFiles.parse(changed)?.points?.size)
+    }
+
+    @Test
+    fun `text that is not a points file is not a trajectory`() {
+        val header = TrajectoryFiles.CSV_HEADER
+        assertNull(TrajectoryFiles.parse(""))
+        assertNull(TrajectoryFiles.parse("Hello"))
+        // The header alone tracked nothing.
+        assertNull(TrajectoryFiles.parse("$header\n"))
+        assertNull(TrajectoryFiles.parse("x,y\n1,2\n"))
+        assertNull(TrajectoryFiles.parse("$header\n0,10.0,20.0,0.9,1080\n"))
+        assertNull(TrajectoryFiles.parse("$header\n0,ten,20.0,0.9,1080,1920\n"))
+        assertNull(TrajectoryFiles.parse("$header\n0,10.0,20.0,0.9,0,1920\n"))
+        // One trajectory is tracked in one frame size.
+        assertNull(TrajectoryFiles.parse("$header\n0,10.0,20.0,0.9,1080,1920\n33,11.0,21.0,0.9,720,1280\n"))
     }
 }

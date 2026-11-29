@@ -1,42 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <!-- Data Collection -->
+    <!-- Mode: which of the two modes the app shows and opens with. Tapping one opens it.
+         The two are check boxes drawn as radio buttons; SettingsActivity keeps exactly the
+         current one checked and stores the choice itself (see AppMode). -->
     <PreferenceCategory
         android:layout="@layout/preference_category_layout"
-        android:title="@string/pref_category_data_collection">
+        android:title="@string/pref_category_mode">
 
-        <!-- Implemented: videos for the YOLO26-based Finger Recognition Model -->
-        <Preference
-            android:key="recordings_folder"
-            android:layout="@layout/preference_list_layout"
-            android:title="@string/pref_recordings_title" />
+        <CheckBoxPreference
+            android:key="mode_inference"
+            android:layout="@layout/preference_mode_layout"
+            android:persistent="false"
+            android:summary="@string/pref_mode_inference_summary"
+            android:title="@string/pref_mode_inference_title" />
 
-        <!-- Implemented: trajectories for the ResNet-50-based Gesture Recognition Model -->
-        <Preference
-            android:key="trajectories_folder"
-            android:layout="@layout/preference_list_layout"
-            android:title="@string/pref_trajectory_title" />
+        <CheckBoxPreference
+            android:key="mode_data_collection"
+            android:layout="@layout/preference_mode_layout"
+            android:persistent="false"
+            android:summary="@string/pref_mode_data_collection_summary"
+            android:title="@string/pref_mode_data_collection_title" />
     </PreferenceCategory>
 
-    <!-- Local File Inference: placeholders only -->
+    <!-- Trajectory: Kalman Filter-Based Smoothing, as the spline trace of Xamera. On unless
+         it is switched off here (see SmoothingOption). -->
+    <PreferenceCategory
+        android:layout="@layout/preference_category_layout"
+        android:title="@string/pref_category_trajectory">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="kalman_smoothing"
+            android:layout="@layout/preference_switch_layout"
+            android:summaryOff="@string/pref_smoothing_summary_off"
+            android:summaryOn="@string/pref_smoothing_summary_on"
+            android:title="@string/pref_smoothing_title"
+            android:widgetLayout="@layout/preference_widget_switch" />
+    </PreferenceCategory>
+
+    <!-- Triggers: the texts the user writes in the air and the app each opens.
+         SettingsActivity puts the defined ones into the summary. -->
+    <PreferenceCategory
+        android:layout="@layout/preference_category_layout"
+        android:title="@string/pref_category_triggers">
+
+        <Preference
+            android:key="writing_triggers_screen"
+            android:layout="@layout/preference_list_layout"
+            android:summary="@string/pref_triggers_summary_none"
+            android:title="@string/pref_triggers_title" />
+    </PreferenceCategory>
+
+    <!-- Local File Inference: each of the two models on files of this phone -->
     <PreferenceCategory
         android:layout="@layout/preference_category_layout"
         android:title="@string/pref_category_local_inference">
 
+        <!-- The YOLO26-based Finger Recognition Model on an image or a video -->
         <Preference
-            android:enabled="false"
             android:key="local_finger_inference"
-            android:layout="@layout/preference_placeholder_layout"
-            android:selectable="false"
+            android:layout="@layout/preference_list_layout"
             android:summary="@string/pref_local_finger_summary"
             android:title="@string/pref_local_finger_title" />
 
+        <!-- The ResNet-50-based Gesture Recognition Model on a saved trajectory.
+             SettingsActivity changes the summary while that model is not trained. -->
         <Preference
-            android:enabled="false"
             android:key="local_gesture_inference"
-            android:layout="@layout/preference_placeholder_layout"
-            android:selectable="false"
+            android:layout="@layout/preference_list_layout"
             android:summary="@string/pref_local_gesture_summary"
             android:title="@string/pref_local_gesture_title" />
     </PreferenceCategory>
