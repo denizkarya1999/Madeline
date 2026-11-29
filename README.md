@@ -6,26 +6,26 @@
 
 <p align="center"><em>Let AI understand your gestures.</em></p>
 
-Madeline is a lightweight native Android app for a gesture recognition project. It collects
-the data for the project's two models, runs the first of them on the phone, and reads what a
-finger writes in the air:
+Madeline is a lightweight native Android app for a gesture recognition project. It finds a
+raised fingertip, follows it, and reads what it writes in the air, with two models trained
+for it:
 
 - its **Inference mode**, the mode it opens in, runs a YOLO26-based Finger Recognition Model
   on the live camera preview, follows the fingertip, and reads the letters and digits it
-  draws in the air (**air writing**). What is written can open an app: you define the
-  texts, such as `C` or `MES`, and choose the app each one opens (**triggers**);
-- its **Data Collection mode** records the **videos** used to train that model and saves the
-  **trajectories** used to train a ResNet-50-based Gesture Recognition Model;
-- **Local File Inference** runs the models on files of the phone: an image, a video or a
-  saved trajectory.
+  draws in the air with a ResNet-50-based Handwriting Recognition Model (**air writing**).
+  What is written can open an app: you define the texts, such as `C` or `MES`, and choose
+  the app each one opens (**triggers**);
+- its **Data Collection mode** records the **videos** used to train the first model and
+  saves the **trajectories** of gestures drawn in the air;
+- **Local File Inference** runs either model on a file of the phone: the Finger Recognition
+  Model on an image or a video, the Handwriting Recognition Model on an image of one
+  handwritten character.
 
-One part is not implemented yet. Classifying a trajectory as a gesture with ResNet-50 has to
-wait for that model, which has not been trained: the app predicts no gestures and simulates
-none.
+Both models are files in the app and run on the phone. The app does not use the internet.
 
 | | |
 |---|---|
-| **Version** | 1.4 (version code 5) |
+| **Version** | 1.5 (version code 6) |
 | **Application ID** | `com.developer27.madeline` |
 | **Target device** | Google Pixel 8a (runs on 64-bit ARM phones with Android 10 or newer) |
 | **Developer** | Deniz K. Acikbas |
@@ -57,22 +57,28 @@ read. The project behind Madeline splits the problem in two:
 1. **Find the finger.** A YOLO26-based Finger Recognition Model detects and localizes the
    fingertip in each camera frame.
 2. **Read the movement.** The fingertip positions across frames form a trajectory, and a
-   ResNet-50-based Gesture Recognition Model classifies that trajectory as a gesture.
+   ResNet-50-based Handwriting Recognition Model reads that trajectory as a letter or a
+   digit.
 
-Both models need data before they can be trained. Madeline 1.0 collected the videos for the
-first model. That model is now trained, and since version 1.1 Madeline runs it on the phone
-to collect the trajectories for the second. Version 1.2 ships the model retrained on pictures
-of several thousand more people.
+The first model needs data before it can be trained. Madeline 1.0 collected the videos for
+it. That model is now trained, and since version 1.1 Madeline runs it on the phone and
+follows the fingertip. Version 1.2 ships the model retrained on pictures of several thousand
+more people, and version 1.5 a model trained longer on them, which finds more of the fingers
+that point at the camera.
 
-A tracked fingertip can do more than draw gestures. Version 1.3 adds air writing: the path
-of the fingertip is given to a handwriting recognition model, which reads it as a letter or
-a digit.
+Version 1.3 adds air writing: the path of the fingertip is given to a handwriting
+recognition model, which reads it as a letter or a digit.
 
 Version 1.4 puts that first. The app opens in Inference mode, whose screen is laid out and
 used as Xamera is, the developer's earlier air writing app. What was written sets off a
 trigger, and the triggers are your own: a text you define and the app that writing it
-opens. The trajectory is smoothed as Xamera's is, and the two models can also be run on
-files of the phone.
+opens. The trajectory is smoothed as Xamera's is, and the Finger Recognition Model can also
+be run on files of the phone.
+
+Up to version 1.4 the writing was read by the handwriting model of Google's ML Kit. Version
+1.5 reads it with a model of the project's own: a ResNet-50 trained on the handwritten
+digits and capital letters of EMNIST. With it both models of the pipeline are trained for
+Madeline, both are part of the app, and the app no longer has internet access.
 
 ## Features
 
@@ -89,8 +95,8 @@ The mode the app opens in. Its screen is laid out and used as Xamera is.
   through those positions, instead of straight lines. It is on unless you switch it off
   under **Options**.
 - **Air writing**: what you draw between Start Tracking and Stop Tracking is read as one
-  capital letter or one digit and shown as the prediction. Whether it is a letter or a digit
-  is decided by the handwriting model, not by a switch.
+  capital letter or one digit by the Handwriting Recognition Model and shown as the
+  prediction. Whether it is a letter or a digit is decided by the model, not by a switch.
 - **Start Writing / Stop Writing**: between the two, every prediction is added to one text.
   Stop Writing asks what to do with the text.
 - **Triggers you define**: a trigger is a text of letters and digits, such as `C`, `MES` or
@@ -100,7 +106,7 @@ The mode the app opens in. Its screen is laid out and used as Xamera is.
   offers to choose an app.
 - **Several letters or digits**, as an option: with the switch on, every Start Tracking /
   Stop Tracking adds what was drawn to the prediction, also outside Start Writing and Stop
-  Writing, and one trajectory may itself hold a string such as `CALL` or `123`.
+  Writing. One trajectory is always one letter or digit.
 - **C** clears the screen: the path, the prediction and the writing in progress. While
   predictions are added up, the last letter or digit can also be taken back on its own.
 - **Zoom** and **Switch Camera**, as in Data Collection mode.
@@ -113,7 +119,7 @@ there again.
 - **Live camera preview**, shown in full with the camera's own aspect ratio, so what you see
   is exactly what is recorded.
 - **Two kinds of data**, changed with one button: finger videos for the Finger Recognition
-  Model, or gesture trajectories for the Gesture Recognition Model.
+  Model, or gesture trajectories.
 - **Video recording** with a single Record Video / Stop Video button.
 - **Trajectory recording** with a single Start Tracking / Stop Tracking button. The Finger
   Recognition Model outlines the fingertip in the preview and the path it takes is drawn as
@@ -131,8 +137,9 @@ there again.
 
 ### Local File Inference
 
-Opened from **Options**. Each of the two models is run on a file of the phone. The file is
-chosen in Android's own file chooser, so no storage permission is needed.
+Opened from **Options**, with an entry for each of the two models. The model is run on a
+file of the phone. The file is chosen in Android's own file chooser, so no storage
+permission is needed.
 
 - **Finger Recognition Model on an image**: the picture is shown with the fingertip
   outlined and the model's confidence, or the screen says that no finger was found.
@@ -140,10 +147,11 @@ chosen in Android's own file chooser, so no storage permission is needed.
   to its last, one frame every 200 ms, each shown with its fingertip box as the model
   answers. At the end the screen says in how many of the frames a finger was found. Stop
   ends it early.
-- **Gesture Recognition Model on a saved trajectory**, its PNG image or its CSV of points:
-  the trajectory is turned into the 224 x 224 picture the model takes, and that picture is
-  shown. The model is not trained yet, so the screen says that no gesture is predicted.
-  Everything up to the model is in place, and so is the code that will ask it.
+- **Handwriting Recognition Model on an image**: a picture of one handwritten capital
+  letter or digit on a plain ground, dark on light or light on dark. The screen shows the
+  picture and, in its corner, the 28 x 28 picture the model was given. Under them it says
+  what the model read, with the probability the model gave it, and the model's next three
+  readings. A picture in which nothing stands out from the ground is not given to the model.
 
 ### Triggers
 
@@ -158,8 +166,8 @@ chat app, or whatever you choose.
   Tracking / Stop Tracking, and tap Stop Writing: the app opens, as it does from the
   launcher. Madeline passes nothing to it.
 - Air writing reads capitals, so a trigger is kept in capitals. A stroke down is both `I`
-  and `1`, and a circle both `O` and `0`; the handwriting model cannot tell them apart, so
-  a trigger is found whichever of the two was read.
+  and `1`, and a circle both `O` and `0`; in the air the two are drawn the same way, so a
+  trigger is found whichever of the two was read.
 
 ### Also in the app
 
@@ -170,29 +178,20 @@ chat app, or whatever you choose.
 - **Tabby cat adaptive launcher icon** drawn after Madeline, with a monochrome version for
   themed icons.
 
-### Planned
-
-- **Gesture classification** with the ResNet-50-based Gesture Recognition Model, once it is
-  trained on the collected trajectories: live in Inference mode, and on saved trajectories
-  in Local File Inference.
-
 ## Inference pipeline
 
 ```mermaid
 flowchart LR
     A[Camera frames] --> B[YOLO26-based<br>Finger Recognition Model]
     B -->|fingertip position<br>per frame| C[Tracker with<br>Kalman filter and spline]
-    C -->|trajectory between<br>Start and Stop Tracking| D[Trajectory<br>image]
-    D -.-> E[ResNet-50-based<br>Gesture Recognition Model]
-    E -.-> F[Gesture +<br>confidence score]
-    C -->|the same<br>trajectory| G[Pen strokes]
-    G --> H[ML Kit Digital Ink<br>Recognition Model]
+    C -->|trajectory between<br>Start and Stop Tracking| G[The path as a<br>28 x 28 picture]
+    G --> H[ResNet-50-based<br>Handwriting Recognition Model]
     H -->|letter or digit| I[Written text]
     I -->|a trigger<br>you defined| J[The app<br>you chose for it]
     I -->|a number| K[Phone app]
 ```
 
-The stages with solid arrows run in the app. The dashed parts are not implemented yet.
+All of these stages run in the app, on the phone.
 
 1. **Finger detection.** The
    [Madeline - Finger Tip Recognition Model](https://huggingface.co/denizkaryaacikbas/Madeline-Finger-Tip-Recognition-Model)
@@ -224,36 +223,54 @@ The stages with solid arrows run in the app. The dashed parts are not implemente
    The filter is set by measurement and not as in Xamera. With Xamera's setting (process
    noise 0.0001) and the few positions a second Madeline gets, the filtered path swings
    wide at every corner of a letter, and of 108 single characters drawn by rule the
-   handwriting model read 82 instead of 100. With 0.001 it read 90, with 0.01 98, and with
-   0.1, the setting in the app, 101. At that setting the filter follows the finger closely
-   and takes only a little of the trembling of the detections out; what makes the path
-   smooth to the eye is the curve.
-3. **Trajectory image.** The path is drawn on a black 224 x 224 image, the input size of
-   ResNet-50. It keeps its proportions, is centred and scaled to fill the image, so the same
-   gesture gives the same image wherever in the frame, and however large, it was drawn. Its
-   colour runs from blue at the start to yellow at the end, which keeps the direction of the
-   movement in the image: without it a swipe to the left and a swipe to the right would look
-   the same.
-4. **Gesture classification.** The ResNet-50-based Gesture Recognition Model will take that
-   image. It has not been trained yet. The code that will run it is in the app: it expects
-   a TorchScript file that takes the image as 1 x 3 x 224 x 224 values, brought to the range
-   ResNet-50 was pretrained with, and answers with one score for each gesture, and next to
-   it a text file with the gesture labels. Local File Inference already turns a saved
-   trajectory into the image.
-5. **Air writing.** The same trajectory is also read as handwriting, in the way of RoFin
-   (see [Acknowledgment](#acknowledgment)): one letter or digit between Start Tracking and
-   Stop Tracking. The finger is the pen, and the whole trajectory is one stroke: a frame in
-   which the model missed the finger does not lift the pen. The stroke goes to the Digital
-   Ink Recognition model of Google's
-   [ML Kit](https://developers.google.com/ml-kit/vision/digital-ink-recognition) for
-   English, as a curve: the smoothed trajectory, or with smoothing switched off a curve
-   drawn through the detected positions for the model alone. When the reading is added to
-   a text, the model is also given the text written so far. The model's first reading that
-   is a letter or a digit is taken, so the model decides which of the two it is, and
-   letters are given as capitals. With **Several letters or digits** switched on, a reading
-   may be a string such as `CALL` or `123`. A path smaller than 5% of the frame is a finger
-   held still and is not read.
-6. **Trigger.** Stop Writing looks the written text up among the triggers you defined
+   handwriting model of version 1.4 read 82 instead of 100. With 0.001 it read 90, with
+   0.01 98, and with 0.1, the setting in the app, 101. At that setting the filter follows
+   the finger closely and takes only a little of the trembling of the detections out; what
+   makes the path smooth to the eye is the curve. The setting was kept for the model of
+   version 1.5, which reads 107 of the 108 with it.
+3. **Air writing.** The trajectory is read as handwriting, in the way of RoFin
+   (see [Acknowledgment](#acknowledgment)): one capital letter or digit between Start
+   Tracking and Stop Tracking. The finger is the pen, and the whole trajectory is one line:
+   a frame in which the model missed the finger does not lift the pen. The line is taken as
+   a curve: the smoothed trajectory, or with smoothing switched off a curve drawn through
+   the detected positions for the reading alone. A path smaller than 5% of the frame is a
+   finger held still and is not read.
+
+   The path is then drawn as the kind of picture the model was trained on: 28 x 28 pixels,
+   white on black, the path scaled so that its larger side is 20 pixels, put in the middle,
+   drawn 2.5 pixels wide and softened a little, as a scanned pen stroke is. Width and
+   softening were set by measurement: a thinner or a sharper line is read worse.
+
+   The **ResNet-50-based Handwriting Recognition Model** reads that picture. It is a
+   ResNet-50 that began with torchvision's ImageNet weights and was trained, in a Colab
+   notebook, on the handwritten digits and capital letters of
+   [EMNIST](https://www.nist.gov/itl/products-and-services/emnist-dataset), the extension
+   of MNIST with letters: 36 classes and about 480,000 training pictures, 3,000 of each
+   class in every one of 12 epochs, each picture turned, stretched, slanted, shifted and
+   drawn thicker or thinner a little differently every time. The app ships its TorchScript
+   export (`madeline_handwriting_recognition_model.pt`, 95 MB) and runs it with PyTorch
+   Mobile, as it runs the Finger Recognition Model. The export takes the 28 x 28 picture as
+   it is; enlarging it to 112 x 112 and everything else the network needs is inside the
+   file. It answers with a probability for each of the 36 characters. On a Pixel 8a the
+   model loads in about 2.4 seconds, beside the preview when the Inference screen opens,
+   and a reading takes about 0.2 seconds.
+
+   What was written is picked from those probabilities by three rules:
+
+   - **Sure enough.** When no character reaches a probability of 0.3, nothing was read, and
+     the app asks to draw it again.
+   - **Circle and stroke.** `O` and `0` are drawn the same way in the air, as a circle, and
+     so are `I` and `1`, as a stroke down. The model cannot tell them apart by their form,
+     so each pair counts as one shape and what the model gives the two is added up. Which
+     of the two is meant is taken from the text: a letter after a letter, a digit after a
+     digit and at the beginning. A text that so far is only circles and strokes, such as
+     `0` or `10`, stays digits until the first other character shows what it is: `0` and
+     then `K` give `OK`.
+   - **Letters with letters, digits with digits.** When a reading is added to a text, a
+     character of the kind the text ends in is taken as three times as likely as the model
+     says. A `5` after `12` is then not read as `S` that easily, and the other kind is
+     still read when the model is sure of it.
+4. **Trigger.** Stop Writing looks the written text up among the triggers you defined
    under Options and opens the app of the one it finds, the way the launcher opens it. `I`
    and `1` count as the same character there, and so do `O` and `0`. A written number that
    is no trigger can be called: Madeline asks first and opens the phone app with the
@@ -261,35 +278,54 @@ The stages with solid arrows run in the app. The dashed parts are not implemente
    choose an app, which makes it a trigger. Madeline needs no permission for any of this.
 
 On the validation images of the two datasets the Finger Recognition Model reaches a precision
-of 0.97, a recall of 0.96 and a mAP50 of 0.98. Tested the way the app uses it, it finds all 79
-fingertips in the test frames recorded with Madeline and 1,251 of 1,286 (97%) in test pictures
-of 1,013 people it has never seen. The model of version 1.1, trained on the recorded frames
-alone, found 519 of those 1,286 (40%). The
+of 0.97, a recall of 0.96 and a mAP50 of 0.97. Tested the way the app uses it, it finds all 79
+fingertips in the test frames recorded with Madeline and 1,265 of 1,286 (98%) in test pictures
+of 1,013 people it has never seen, with no false alarm in 201 pictures without a raised
+finger. The model of versions 1.2 to 1.4 found 1,251 of those 1,286 (97%), and the model of
+version 1.1, trained on the recorded frames alone, 519 (40%). The model of 1.5 was trained
+for 64 epochs in place of 30, with the pictures of a finger pointing at the camera shown
+twice in each epoch: those are the fingers the earlier model missed most. The
 [model card](https://huggingface.co/denizkaryaacikbas/Madeline-Finger-Tip-Recognition-Model)
 has the details.
+
+The Handwriting Recognition Model reads 93.2% of EMNIST's test digits and capitals right:
+83,157 of 89,264 pictures of pen writing it was not trained on, 94.5% of the digits and
+90.8% of the capitals. Most of the rest is the two pairs that look alike: with `0`/`O` and
+`1`/`I` counted as one, it is 97.7%. In training the model was held back from being
+completely sure (label smoothing), so the probability of its surest readings is about 0.9.
 
 Air writing was measured on a Pixel 8a with writing drawn by rule: the 26 capitals and the
 10 digits as strokes, each at three speeds, at the 7.5 positions a second the phone follows
 a finger with. It is not the writing of a real hand. A stroke down is both I and 1, and a
 circle both O and 0, so either reading counts as right for those. The numbers are for the
-trajectory as the app hands it out, smoothed:
+trajectory as the app hands it out, smoothed. Google's model, which read the writing up to
+version 1.4, was measured with the same test:
 
-- **One character, finger in the picture all the time:** 101 of 108 (100 with smoothing
-  switched off). The way from one stroke to the next is part of the line, and 5, E and H
-  are sometimes misread.
-- **One character, finger not seen between its strokes:** 100 of 108. 5, H, K and Q are
-  sometimes misread.
-- **I and O:** alone, the model mostly reads them as the digits. After letters it reads them
-  as letters: spelled one character at a time, `NO` and `SOLO` come out right, and so do
-  `2026` and `100`.
-- **Several in one trajectory:** of 14 strings, among them `CALL`, `123` and `MADELINE`,
-  each at three speeds, 21 of 42 were read right.
+- **One character, finger in the picture all the time:** 107 of 108, and the same with
+  smoothing switched off (Google's model: 101 and 100). The way from one stroke to the next
+  is part of the line; one H is read as A.
+- **One character, finger not seen between its strokes:** 105 of 108, and the same without
+  smoothing (Google's model: 100). An H and two K are misread.
+- **Text, one character at a time:** of 18 words and numbers, 16 come out as they were
+  spelled, among them `CALL`, `MADELINE`, `STOP`, `HOME`, `OK`, `2026` and `5550100`. The
+  other two are `1MG` and `A1`, which come out as `IMG` and `AI`: next to a letter a stroke
+  down is taken as I. As a trigger `1MG` is found all the same.
 
-Up to version 1.3 a finger out of sight for half a second lifted the pen. Strings drawn in
-one go were read better that way (42 of 42), but the path was also cut whenever the model
-missed the finger for a frame or two. Since version 1.4 the trajectory is never broken. A
-word is best written one character for each Start Tracking / Stop Tracking, either between
-Start Writing and Stop Writing or with **Several letters or digits** switched on.
+The writing of real hands was measured on a computer, with the pictures Xamera's letter and
+digit models were trained on: 1,111 characters written in the air with a fingertip, each
+stored as a small picture with a thin line. Read by the app's rules for a picture and for
+picking the character, 486 of the 520 letters and 532 of the 591 digits come out right, 92%
+together (`0`/`O` and `1`/`I` counted as one), and two letters are not read at all. After a
+text of digits the digits rise to 549 and after a text of letters the letters to 488; a
+digit right after letters is what the third rule costs (515), and a letter right after
+digits (475). Those pictures were not recorded with Madeline, so this measures the model on
+real air writing, not the whole pipeline with a real hand.
+
+Up to version 1.4 one trajectory could also hold a string such as `CALL`, which Google's
+model read as a word, in 1.4 about half the time (21 of 42). The model of 1.5 reads one
+character in a picture, so one trajectory is one letter or digit. A word is written one
+character for each Start Tracking / Stop Tracking, either between Start Writing and Stop
+Writing or with **Several letters or digits** switched on.
 
 The code for these stages is in
 [`inference/`](app/src/main/java/com/developer27/madeline/inference), and
@@ -300,37 +336,35 @@ lists the stages and what stands behind each.
 
 | Inference | Options | Triggers | About |
 |:---:|:---:|:---:|:---:|
-| <img src="Screenshots/01-inference.png" width="200" alt="Inference mode: Options and About, the detection status, zoom and C, No Prediction Yet, and the Start Writing, Start Tracking and Switch Camera buttons"> | <img src="Screenshots/02-options.png" width="200" alt="Options: the two modes, Kalman Filter-Based Smoothing switched on, the triggers, and Local File Inference"> | <img src="Screenshots/03-triggers.png" width="200" alt="Triggers: C opens Phone, MES opens Messages, MAP opens Maps, and the Add Trigger button"> | <img src="Screenshots/08-about.png" width="200" alt="About screen"> |
+| <img src="Screenshots/01-inference.png" width="200" alt="Inference mode: Options and About, the detection status, zoom and C, No Prediction Yet, and the Start Writing, Start Tracking and Switch Camera buttons"> | <img src="Screenshots/02-options.png" width="200" alt="Options: the two modes, Kalman Filter-Based Smoothing switched on, the triggers, and the first of the two entries of Local File Inference"> | <img src="Screenshots/03-triggers.png" width="200" alt="Triggers: C opens Phone, MES opens Messages, MAP opens Maps, and the Add Trigger button"> | <img src="Screenshots/08-about.png" width="200" alt="About screen"> |
 
-| Local File Inference: finger | Local File Inference: gesture | Data Collection: finger videos | Data Collection: gesture trajectories |
+| Local File Inference: finger | Local File Inference: handwriting | Data Collection: finger videos | Data Collection: gesture trajectories |
 |:---:|:---:|:---:|:---:|
-| <img src="Screenshots/04-local-finger-inference.png" width="200" alt="Local File Inference for the Finger Recognition Model, before a file is chosen"> | <img src="Screenshots/05-local-gesture-inference.png" width="200" alt="Local File Inference for the Gesture Recognition Model: a circle read from a CSV of points, and no gesture predicted"> | <img src="Screenshots/06-data-collection.png" width="200" alt="Data Collection mode for the Finger Recognition Model"> | <img src="Screenshots/07-gesture-data-collection.png" width="200" alt="Data Collection mode for the Gesture Recognition Model, with the gesture label"> |
+| <img src="Screenshots/04-local-finger-inference.png" width="200" alt="Local File Inference for the Finger Recognition Model, before a file is chosen"> | <img src="Screenshots/05-local-handwriting-inference.png" width="200" alt="Local File Inference for the Handwriting Recognition Model: a handwritten A, the 28 x 28 picture the model was given, and the reading A with 89%"> | <img src="Screenshots/06-data-collection.png" width="200" alt="Data Collection mode for the Finger Recognition Model"> | <img src="Screenshots/07-gesture-data-collection.png" width="200" alt="Data Collection mode for gesture trajectories, with the gesture label"> |
 
 The pictures were drawn by the app itself on a Google Pixel 8a, during a test run. They show
 the screens without Android's status bar and without the camera picture, which is why the
-preview is black in them. The three triggers and the circle on the gesture screen were made
-for the test.
+preview is black in them. The three triggers were made for the test, and the handwritten A
+is a picture from EMNIST's test part.
 
 ## Installation
 
 1. Download the APK from the
    [latest release](https://github.com/denizkarya1999/Madeline/releases/latest). The file is
    named `Install Madeline <version>.apk`. GitHub replaces the spaces in file names with
-   dots, so version 1.4 arrives as `Install.Madeline.1.4.apk`.
+   dots, so version 1.5 arrives as `Install.Madeline.1.5.apk`.
 2. Install it in one of two ways:
    - **On the phone:** open the downloaded file and allow installation from that source when
      Android asks.
    - **From a computer with ADB:**
      ```bash
-     adb install -r Install.Madeline.1.4.apk
+     adb install -r Install.Madeline.1.5.apk
      ```
 3. Open Madeline and allow camera access.
-4. For air writing, open Madeline once while the phone is online. The handwriting model
-   (about 20 MB) is downloaded then. Until it is on the phone, the line under
-   `No Prediction Yet` says that it is being downloaded. Everything else works without a
-   connection.
 
-Madeline needs a 64-bit ARM phone with Android 10 or newer.
+Madeline needs a 64-bit ARM phone with Android 10 or newer. The APK is about 129 MB, most
+of it the Handwriting Recognition Model and PyTorch's library. Both models are in it, so
+nothing is downloaded after the installation.
 
 ### Permissions and privacy
 
@@ -338,19 +372,15 @@ The camera is the only permission Madeline asks you for. Videos are recorded wit
 and videos and trajectories are saved through Android's media store, so it needs neither the
 microphone nor a storage permission.
 
-Since version 1.3 the app also has internet access, which Android gives an app without
-asking. It is there for air writing, which uses Google's ML Kit:
+Madeline does not use the internet. Versions 1.3 and 1.4 had internet access: the
+handwriting model they used, the one of Google's ML Kit, was downloaded by the phone, and
+that library sent Google figures on its use. Since version 1.5 both models are part of the
+app. The library is gone, and with it the internet access and the four permissions its
+downloader had brought along. An update from 1.3 or 1.4 also removes the model that
+library had downloaded, about 25 MB, from the app's storage.
 
-- ML Kit downloads its handwriting model from Google the first time Inference mode is
-  opened, and may fetch updates of it later.
-- ML Kit sends Google figures on how it is used and how it performs in the app. The
-  [ML Kit terms](https://developers.google.com/ml-kit/terms) describe them.
-- ML Kit's downloader brings four more permissions with it: seeing the network state,
-  keeping the phone awake, starting at boot and running a foreground service. They let a
-  download go on, or start again, when the app is not open.
-
-Finger detection and the reading of the writing both run on the phone. Madeline itself
-sends nothing anywhere: the videos, the trajectories and the written text stay on the phone.
+Finger detection and the reading of the writing run on the phone, and the videos, the
+trajectories and the written text stay there.
 
 A trigger opens an app the way the launcher does and passes nothing to it. To offer the
 apps of the phone for a trigger, Madeline asks Android to see the apps that have an entry in
@@ -388,7 +418,7 @@ ffmpeg -i Madeline_20261127_143015_042.mp4 -vf fps=5 frames/143015_%05d.jpg
 
 Annotation and automatic labeling are not part of Madeline.
 
-### Trajectories for the Gesture Recognition Model
+### Gesture trajectories
 
 1. Tap **Collect Gesture Data**. The Finger Recognition Model starts looking at the preview:
    the status shows whether it sees a finger, and the fingertip is outlined.
@@ -400,8 +430,11 @@ Annotation and automatic labeling are not part of Madeline.
 
 Every trajectory is saved as two files with the same name:
 
-- a **PNG image**, 224 x 224 pixels, the trajectory as the Gesture Recognition Model will
-  take it (see [Inference pipeline](#inference-pipeline));
+- a **PNG image**, 224 x 224 pixels, with the path drawn on black. The path keeps its
+  proportions, is centred and scaled to fill the image, so the same gesture gives the same
+  image wherever in the frame, and however large, it was drawn. Its colour runs from blue
+  at the start to yellow at the end, which keeps the direction of the movement in the
+  image: without it a swipe to the left and a swipe to the right would look the same;
 - a **CSV file** with the tracked points, one line for each frame the finger was found in,
   so the trajectories can be drawn again in another way later:
 
@@ -440,7 +473,7 @@ position of the fingertip. Switched off under Options, both hold the positions a
 detected.
 
 **Find them on the phone.** Open the Files app and go to the folder under *Internal
-storage*. The file choosers of Local File Inference open in these folders too.
+storage*. The video chooser of Local File Inference opens in the videos folder too.
 
 **Copy them with ADB.**
 
@@ -474,23 +507,26 @@ cd Madeline
 ./gradlew assembleRelease       # release APK
 ```
 
-The APK is written to `app/build/outputs/apk/release/`. It is about 38 MB, nearly all of it
-PyTorch's library, the Finger Recognition Model and ML Kit's library. PyTorch's library is
-packaged for 64-bit ARM only, so the app does not run on x86 emulators.
+The APK is written to `app/build/outputs/apk/release/`. It is about 129 MB: the Handwriting
+Recognition Model is 95 MB of it, and most of the rest is PyTorch's library and the Finger
+Recognition Model. PyTorch's library is packaged for 64-bit ARM only, so the app does not
+run on x86 emulators.
 
-ML Kit and PyTorch Mobile run on Android only, so the tests of the handwriting model, of
-the triggers, of the smoothing option and of Local File Inference run on a phone. Connect one with USB debugging on
-and an internet connection, then run:
+PyTorch Mobile runs on Android only, so the tests of the handwriting model, of the triggers,
+of the smoothing option and of Local File Inference run on a phone. Connect one with USB
+debugging on, then run:
 
 ```bash
 ./gradlew connectedDebugAndroidTest
 ```
 
 The tests install a debug build under its own application ID (`com.developer27.madeline.debug`),
-next to the app, let it download the handwriting model, and remove it again afterwards.
+next to the app, and remove it again afterwards.
 
-The Finger Recognition Model is part of the repository, in `app/src/main/assets/`. It is
-licensed under AGPL-3.0, because it is trained from Ultralytics YOLO26 weights.
+Both models are part of the repository, in `app/src/main/assets/`. The Finger Recognition
+Model is licensed under AGPL-3.0, because it is trained from Ultralytics YOLO26 weights.
+The Handwriting Recognition Model is a torchvision ResNet-50 trained further on EMNIST.
+Its file is 95 MB, so a clone of the repository takes a moment.
 
 ### Release signing
 
@@ -508,9 +544,9 @@ fill in your keystore details. Without that file the build produces an unsigned
 | UI | Android Views with View Binding, Material 3 theme |
 | Camera | Camera2 API with a `TextureView` preview |
 | Recording | `MediaRecorder` (H.264 in MP4) |
-| On-device inference | PyTorch Mobile (`org.pytorch:pytorch_android` 2.1.0) running a TorchScript model, 64-bit ARM |
+| On-device inference | PyTorch Mobile (`org.pytorch:pytorch_android` 2.1.0) running the two TorchScript models, 64-bit ARM |
 | Finger Recognition Model | Ultralytics YOLO26n, one class, 384 x 640 input |
-| Handwriting recognition | ML Kit Digital Ink Recognition (`com.google.mlkit:digital-ink-recognition` 19.0.0), English model, downloaded on first use |
+| Handwriting Recognition Model | torchvision ResNet-50 trained on EMNIST, 36 classes (digits and capital letters), 28 x 28 input |
 | Video frames for Local File Inference | `MediaExtractor` and `MediaCodec`, decoding the video in its order |
 | Storage | `MediaStore` (scoped storage, no storage permission); Android's file chooser for Local File Inference |
 | Options screen | AndroidX Preference |
@@ -530,8 +566,9 @@ app/src/main/java/com/developer27/madeline/
 ├── AppMode.kt                         The two modes, and which one the app opens in
 ├── SettingsActivity.kt                Options: the mode switch, smoothing, triggers, Local File Inference
 ├── TriggersActivity.kt                Triggers: the texts you define and the app each opens
-├── LocalFingerInferenceActivity.kt    Local File Inference: an image or a video
-├── LocalGestureInferenceActivity.kt   Local File Inference: a saved trajectory
+├── LocalFingerInferenceActivity.kt    Local File Inference: the fingertip in an image or a video
+├── LocalHandwritingInferenceActivity.kt  Local File Inference: a handwritten character in an image
+├── FormerHandwritingModel.kt          Removes what the handwriting library of 1.3 and 1.4 left behind
 ├── AboutMadelineActivity.kt           About screen
 ├── camera/
 │   ├── CameraHelper.kt                Opening, closing and switching cameras, preview, zoom
@@ -548,7 +585,7 @@ app/src/main/java/com/developer27/madeline/
 │   └── AppTriggers.kt                 The stored triggers, the apps of the phone, opening one
 └── inference/
     ├── InferencePipeline.kt           The stages of the pipeline and their data
-    ├── ModelWorker.kt                 The thread the two PyTorch models run on
+    ├── ModelWorker.kt                 The thread the two models run on
     ├── FingerModel.kt                 Input and output of the Finger Recognition Model
     ├── FingerRecognition.kt           Running the model with PyTorch Mobile
     ├── LiveFingerDetection.kt         Running it on the camera preview, frame after frame
@@ -560,14 +597,15 @@ app/src/main/java/com/developer27/madeline/
     ├── TrajectorySmoothing.kt         Kalman Filter-Based Smoothing: the filter and the spline
     ├── SmoothingOption.kt             Whether smoothing is switched on
     ├── TrajectoryImage.kt             Drawing the 224 x 224 trajectory image
-    ├── GestureModel.kt                Input and output of the Gesture Recognition Model
-    ├── GestureRecognition.kt          Running that model, once it is trained
-    ├── AirWriting.kt                  Air writing: the pen stroke of a trajectory, what was written
-    ├── HandwritingRecognition.kt      Downloading and running ML Kit's handwriting model
+    ├── AirWriting.kt                  Air writing: the path of a trajectory, what was written
+    ├── HandwritingModel.kt            Input and output of the Handwriting Recognition Model
+    ├── HandwritingRecognition.kt      Running the model with PyTorch Mobile
     └── WritingTrigger.kt              The rules of the triggers: what a written text sets off
 
 app/src/main/assets/
-└── madeline_finger_recognition_model.pt   The Finger Recognition Model (TorchScript)
+├── madeline_finger_recognition_model.pt         The Finger Recognition Model (TorchScript)
+├── madeline_handwriting_recognition_model.pt    The Handwriting Recognition Model (TorchScript)
+└── madeline_handwriting_recognition_labels.txt  Its 36 characters, in the order of its answer
 
 app/src/test/                    Unit tests, run on the computer
 app/src/androidTest/             Tests that run on a phone: handwriting, triggers, smoothing, Local File Inference
@@ -584,7 +622,8 @@ docs/icon.svg                    The app icon as an SVG
 - [x] **1.1** Finger detection on live camera frames, with detection visualization
 - [x] **1.1** Finger tracking between Start Tracking and Stop Tracking, with trajectory
       visualization
-- [x] **1.1** Trajectory data collection for the ResNet-50-based Gesture Recognition Model
+- [x] **1.1** Data collection of gesture trajectories, each saved as an image and as its
+      points
 - [x] **1.2** Finger Recognition Model retrained on the collected frames together with
       pictures of 10,600 more people (HaGRID extension)
 - [x] **1.3** Air writing in Inference mode: one letter or digit between Start Tracking and
@@ -594,11 +633,16 @@ docs/icon.svg                    The app icon as an SVG
       Xamera's, and the switch between the two modes under Options
 - [x] **1.4** Triggers for the written text: texts you define, each with the app it opens
 - [x] **1.4** Kalman Filter-Based Smoothing of the trajectory, as the spline trace of Xamera
-- [x] **1.4** Local File Inference: finger detection in images and videos, and saved
-      trajectories turned into the input of the Gesture Recognition Model
-- [ ] Train the ResNet-50-based Gesture Recognition Model on trajectory images
-- [ ] Gesture classification with predicted gesture and confidence score, live and in Local
-      File Inference
+- [x] **1.4** Local File Inference: finger detection in images and videos
+- [x] **1.5** Finger Recognition Model trained longer, with the pictures of a finger
+      pointing at the camera shown twice in each epoch
+- [x] **1.5** The ResNet-50-based Gesture Recognition Model, which was planned and never
+      trained, is taken out of the app together with its Local File Inference screen
+- [x] Train the ResNet-50-based Handwriting Recognition Model on the digits and capital
+      letters of EMNIST
+- [x] **1.5** Air writing read by that model in place of Google's, and Local File Inference
+      for it; the app works without the internet
+- [ ] Measure air writing with real hands through the whole pipeline
 
 ## Madeline the cat
 
@@ -618,10 +662,15 @@ The Finger Recognition Model was trained in part on pictures from
 Kvanchiani, 2024), which is distributed under the
 [HaGRID public license](https://github.com/hukenovs/hagrid/blob/master/license/en_us.pdf).
 
-Air writing is read with the
+The Handwriting Recognition Model was trained on
+[EMNIST](https://www.nist.gov/itl/products-and-services/emnist-dataset) (Cohen, Afshar,
+Tapson and van Schaik, "EMNIST: an extension of MNIST to handwritten letters", 2017), which
+is made from NIST Special Database 19. It began with the ImageNet weights of torchvision's
+ResNet-50 (He, Zhang, Ren and Sun, "Deep Residual Learning for Image Recognition", 2016).
+
+The way air writing works, one letter or digit between Start Tracking and Stop Tracking,
+follows RoFin (Xiao Zhang et al., MobiSys 2023). The Inference screen, the smoothing of the
+trajectory and the idea of a trigger follow Xamera, the developer's earlier air writing
+app. Versions 1.3 and 1.4 read the writing with the
 [Digital Ink Recognition](https://developers.google.com/ml-kit/vision/digital-ink-recognition)
-API of Google's ML Kit, which is used under the
-[ML Kit terms](https://developers.google.com/ml-kit/terms). The way it works, one letter or
-digit between Start Tracking and Stop Tracking, follows RoFin (Xiao Zhang et al., MobiSys
-2023). The Inference screen, the smoothing of the trajectory and the idea of a trigger
-follow Xamera, the developer's earlier air writing app.
+API of Google's ML Kit.
