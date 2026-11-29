@@ -22,6 +22,7 @@ import com.developer27.madeline.databinding.ActivityInferenceBinding
 import com.developer27.madeline.inference.AirWriting
 import com.developer27.madeline.inference.FingerDetection
 import com.developer27.madeline.inference.FingerTracking
+import com.developer27.madeline.inference.AirWritingReader
 import com.developer27.madeline.inference.HandwritingRecognition
 import com.developer27.madeline.inference.InferenceModel
 import com.developer27.madeline.inference.ModelAvailability
@@ -51,18 +52,15 @@ import kotlin.math.roundToInt
  * Two things differ from Xamera. There is no switch between letters and digits: the model
  * decides which of the two was drawn. And there is an option, the one switch under the
  * preview, for several letters or digits: with it every Start Tracking / Stop Tracking adds
- * what was drawn to the prediction, also outside Start Writing and Stop Writing, and one
- * trajectory may itself hold several.
- *
- * Classifying the trajectory as a gesture is not part of this screen: the ResNet-50-based
- * Gesture Recognition Model is not trained yet, and nothing is predicted or simulated for it.
+ * what was drawn to the prediction, also outside Start Writing and Stop Writing. One
+ * trajectory is always one letter or digit.
  */
 class InferenceActivity : AppCompatActivity(), CameraHelper.Listener, FingerTracking.Listener {
     private lateinit var binding: ActivityInferenceBinding
     private lateinit var cameraHelper: CameraHelper
     internal lateinit var fingerTracking: FingerTracking
         private set
-    private lateinit var handwriting: HandwritingRecognition
+    private lateinit var handwriting: AirWritingReader
 
     // The prediction: what the last trajectory was read as or, between Start Writing and
     // Stop Writing, everything written so far. Empty while there is no prediction yet.
@@ -134,7 +132,7 @@ class InferenceActivity : AppCompatActivity(), CameraHelper.Listener, FingerTrac
             this
         )
         binding.viewFinder.surfaceTextureListener = textureListener
-        handwriting = HandwritingRecognition()
+        handwriting = AirWritingReader(this)
 
         fingerModelAvailable = ModelAvailability.isAvailable(this, InferenceModel.FINGER_RECOGNITION)
         if (!fingerModelAvailable) binding.detectionStatus.setText(R.string.model_not_available)
@@ -174,9 +172,9 @@ class InferenceActivity : AppCompatActivity(), CameraHelper.Listener, FingerTrac
         super.onResume()
         isActivityResumed = true
         updatePermissionPanel()
-        // Looks for the handwriting model, and downloads it when it is not on the phone yet.
-        // After a download that failed, coming back to this screen tries again.
-        handwriting.prepare(::showHandwritingModel)
+        // The Handwriting Recognition Model takes a few seconds to load. It is loaded beside
+        // the preview, so the first letter does not have to wait for it.
+        HandwritingRecognition.prepare(this)
         if (cameraPermissionGranted()) {
             startPreview()
         } else if (!hasAskedForCamera) {
@@ -342,8 +340,7 @@ class InferenceActivity : AppCompatActivity(), CameraHelper.Listener, FingerTrac
     }
 
     /**
-     * Reads the trajectory as one letter or digit, or as several with the option switched on.
-     * The model decides whether it is a letter or a digit.
+     * Reads the trajectory as one letter or digit. The model decides which of the two it is.
      */
     private fun readWriting(trajectory: Trajectory) {
         if (trajectory.points.isEmpty()) {
@@ -351,27 +348,25 @@ class InferenceActivity : AppCompatActivity(), CameraHelper.Listener, FingerTrac
             takeReading(null)
             return
         }
-        if (handwriting.state != HandwritingRecognition.State.READY) {
-            Toast.makeText(this, R.string.handwriting_model_not_ready, Toast.LENGTH_LONG).show()
-            handwriting.prepare(::showHandwritingModel)
-            takeReading(null)
-            return
-        }
         val generation = writingGeneration
-        val several = binding.severalCharactersSwitch.isChecked
-        val notRead = if (several) R.string.writing_not_read_several else R.string.writing_not_read
         if (!AirWriting.moved(trajectory)) {
             // A finger held still: the model would still read something into the dot.
-            Toast.makeText(this, notRead, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.writing_not_read, Toast.LENGTH_SHORT).show()
             takeReading(null)
             return
         }
-        // A reading that is added to the text is read knowing that text: a circle after HELL is an O.
-        handwriting.recognize(trajectory, if (addsToText) writtenText else "") { readings ->
+        handwriting.recognize(trajectory) { readings ->
             // Cleared, or writing started or stopped, in the meantime: this reading came too late.
             if (generation != writingGeneration) return@recognize
-            val written = AirWriting.written(readings, several)
-            if (written == null) Toast.makeText(this, notRead, Toast.LENGTH_SHORT).show()
+            if (readings.isEmpty()) {
+                val reason = getString(R.string.handwriting_model_error, handwriting.failure.orEmpty())
+                Toast.makeText(this, reason, Toast.LENGTH_LONG).show()
+                takeReading(null)
+                return@recognize
+            }
+            // A reading that is added to the text is picked knowing that text: a circle after HELL is an O.
+            val written = AirWriting.written(readings, if (addsToText) writtenText else "")
+            if (written == null) Toast.makeText(this, R.string.writing_not_read, Toast.LENGTH_SHORT).show()
             takeReading(written)
         }
     }
@@ -395,15 +390,9 @@ class InferenceActivity : AppCompatActivity(), CameraHelper.Listener, FingerTrac
         binding.predictedText.visibility = if (empty && isWriting) View.GONE else View.VISIBLE
         binding.predictedText.textSize = if (empty) 22f else 26f
         binding.writingHint.visibility = if (empty) View.VISIBLE else View.GONE
-        // Until the handwriting model is on the phone, that is what the writer has to know.
         binding.writingHint.setText(
-            when (handwriting.state) {
-                HandwritingRecognition.State.DOWNLOADING -> R.string.handwriting_model_downloading
-                HandwritingRecognition.State.FAILED -> R.string.handwriting_model_failed
-                else ->
-                    if (binding.severalCharactersSwitch.isChecked) R.string.air_writing_hint_several
-                    else R.string.air_writing_hint
-            }
+            if (binding.severalCharactersSwitch.isChecked) R.string.air_writing_hint_several
+            else R.string.air_writing_hint
         )
         // Taking back the last letter or digit makes sense in a text, not for one prediction.
         binding.deleteCharacterButton.visibility = if (addsToText && !empty) View.VISIBLE else View.GONE
@@ -500,11 +489,6 @@ class InferenceActivity : AppCompatActivity(), CameraHelper.Listener, FingerTrac
     private fun forgetWrittenText() {
         writingGeneration++
         writtenText = ""
-        showWrittenText()
-    }
-
-    /** The handwriting model is looked for, downloaded, there, or missing: the hint under the prediction says which. */
-    private fun showHandwritingModel(@Suppress("UNUSED_PARAMETER") state: HandwritingRecognition.State) {
         showWrittenText()
     }
 

@@ -102,13 +102,12 @@ class WritingTriggerOnPhoneTest {
         // One that could not be read changes nothing.
         read(null)
         assertEquals("XO", text(R.id.predictedText))
-        // Several drawn in one trajectory stand apart.
-        read("123")
-        assertEquals("XO 123", text(R.id.predictedText))
+        read("X")
+        assertEquals("XOX", text(R.id.predictedText))
         // The last one can be taken back, as while writing.
         assertEquals(View.VISIBLE, visibility(R.id.deleteCharacterButton))
         tap(R.id.deleteCharacterButton)
-        assertEquals("XO 12", text(R.id.predictedText))
+        assertEquals("XO", text(R.id.predictedText))
         // Start Writing is not on, so nothing was asked.
         scenario.onActivity { assertFalse(it.isWriting) }
         scenario.onActivity { assertNull(it.triggerDialog) }
@@ -220,7 +219,7 @@ class WritingTriggerOnPhoneTest {
 
     @Test
     fun aStrokeDownReadAsALetterStillFindsTheTriggerWithADigit() {
-        // 1MG is defined. After letters the handwriting model reads a stroke down as I.
+        // 1MG is defined. After letters air writing takes a stroke down as I.
         tap(R.id.startWritingButton)
         read("I", "M", "G")
         tap(R.id.startWritingButton)

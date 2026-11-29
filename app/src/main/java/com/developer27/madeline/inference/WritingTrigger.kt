@@ -71,7 +71,7 @@ object WritingTrigger {
 
     /** What [writtenText] sets off with these [triggers], or null when nothing is written. */
     fun actionFor(writtenText: String, triggers: List<AppTrigger>): TriggerAction? {
-        // Strings written several at once stand apart with a space: ME S is the trigger MES.
+        // A space is no part of a text: ME S is the trigger MES.
         val written = writtenText.filterNot { it.isWhitespace() }
         if (written.isEmpty()) return null
         find(triggers, written)?.let { return TriggerAction.OpenApp(it) }

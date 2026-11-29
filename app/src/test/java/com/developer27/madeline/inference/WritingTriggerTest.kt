@@ -32,15 +32,14 @@ class WritingTriggerTest {
     }
 
     @Test
-    fun stringsWrittenSeveralAtOnceAreOneText() {
-        // AirWriting.append sets strings written in one go apart with a space.
-        assertEquals(TriggerAction.OpenApp(messages), WritingTrigger.actionFor(AirWriting.append("ME", "S"), triggers))
-        assertEquals(TriggerAction.CallNumber("123456"), WritingTrigger.actionFor(AirWriting.append("123", "456"), triggers))
+    fun aSpaceIsNoPartOfTheText() {
+        assertEquals(TriggerAction.OpenApp(messages), WritingTrigger.actionFor("ME S", triggers))
+        assertEquals(TriggerAction.CallNumber("123456"), WritingTrigger.actionFor("123 456", triggers))
     }
 
     @Test
     fun aStrokeDownIsBothIAnd1AndACircleBothOAnd0() {
-        // The handwriting model reads a stroke down as 1 at the start of a text and as I after letters.
+        // Air writing takes a stroke down as 1 at the start of a text and as I after letters.
         assertEquals(TriggerAction.OpenApp(chat), WritingTrigger.actionFor("IMG", triggers))
         val io = AppTrigger("IO", "com.example.io", "com.example.io.Main", "In and out")
         assertEquals(TriggerAction.OpenApp(io), WritingTrigger.actionFor("10", listOf(io)))

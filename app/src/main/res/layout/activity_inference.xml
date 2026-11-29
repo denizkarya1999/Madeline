@@ -6,7 +6,8 @@
       Over the preview: Options / About, what the Finger Recognition Model sees, zoom and C
       (clear) on the right, the prediction, and Start Writing / Start Tracking /
       Switch Camera at the bottom.
-    - Under the preview the one option of air writing: several letters or digits.
+    - Under the preview the one option of air writing: several letters or digits, each
+      tracking adding one to the text.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"

@@ -6,8 +6,8 @@ import com.developer27.madeline.camera.CaptureSettings
 
 /**
  * Finger detection on the live preview, drawn on an overlay, plus the trajectory of the
- * fingertip between Start Tracking and Stop Tracking. Inference mode and the data collection
- * for the Gesture Recognition Model both use it.
+ * fingertip between Start Tracking and Stop Tracking. Inference mode and the collection of
+ * gesture trajectories both use it.
  *
  * Every method is called on the main thread, and the listener is called there.
  *

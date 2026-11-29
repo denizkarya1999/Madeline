@@ -65,7 +65,7 @@ class TrajectoryRecorder : TrajectoryTracker {
     }
 }
 
-/** Where the points of a trajectory go in the square image the gesture model takes. */
+/** Where the points of a trajectory go in the square image it is saved as. */
 internal object TrajectoryLayout {
     /**
      * A movement smaller than this fraction of the longer side of the frame is drawn at that

@@ -39,11 +39,11 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
- * Data Collection mode, for one of the two models at a time:
+ * Data Collection mode, for one kind of data at a time:
  *  - videos for the dataset of the YOLO26-based Finger Recognition Model, or
- *  - finger trajectories for the dataset of the ResNet-50-based Gesture Recognition Model.
- *    The Finger Recognition Model follows the fingertip in the preview, and what it draws
- *    between Start Tracking and Stop Tracking is saved under the chosen gesture label.
+ *  - finger trajectories of gestures. The Finger Recognition Model follows the fingertip in
+ *    the preview, and what it draws between Start Tracking and Stop Tracking is saved under
+ *    the chosen gesture label.
  */
 class MainActivity : AppCompatActivity(), CameraHelper.Listener, FingerTracking.Listener {
     private lateinit var viewBinding: ActivityMainBinding
@@ -92,6 +92,8 @@ class MainActivity : AppCompatActivity(), CameraHelper.Listener, FingerTracking.
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // What the handwriting library of versions 1.3 and 1.4 left in the app's storage.
+        FormerHandwritingModel.removeInBackground(this)
         // The launcher starts this screen, the Data Collection mode. The app opens with the
         // mode chosen in Options, which is Inference unless the user chose this one.
         val mode = AppMode.current(this)

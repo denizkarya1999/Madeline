@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Data Collection mode, for one of the two models at a time.
+    Data Collection mode: finger videos or gesture trajectories, one of the two at a time.
     - Title bar on top.
     - Camera preview below it, letterboxed so the whole recorded frame is visible.
     - Options / About, the recording status and the zoom buttons over the preview. Options is
@@ -267,7 +267,7 @@
                 android:textColor="@android:color/white" />
 
             <!-- Changes what is collected: videos for the YOLO26-based Finger Recognition
-                 Model, or trajectories for the ResNet-50-based Gesture Recognition Model. -->
+                 Model, or trajectories of gestures. -->
             <Button
                 android:id="@+id/collectionModeButton"
                 android:layout_width="110dp"

@@ -216,12 +216,12 @@ class TrajectorySmoothingTest {
         val trajectory = Trajectory(points(0.1f to 0.1f, 0.3f to 0.2f, 0.4f to 0.5f), 1000, 1000)
         val smoothed = TrajectorySmoothing.smooth(trajectory)
 
-        val stroke = AirWriting.strokes(smoothed).single()
-        // Not drawn through a second curve: a point of the stroke for each point of the trajectory.
-        assertEquals(smoothed.points.size, stroke.size)
-        assertEquals(smoothed.points[5].x * 1000f, stroke[5].x, 1e-3f)
-        // One that is not smoothed is still drawn through the curve of the handwriting model.
-        assertEquals(2 * AirWriting.POINTS_PER_SEGMENT + 1, AirWriting.strokes(trajectory).single().size)
+        val line = AirWriting.path(smoothed)
+        // Not drawn through a second curve: a point of the path for each point of the trajectory.
+        assertEquals(smoothed.points.size, line.size)
+        assertEquals(smoothed.points[5].x * 1000f, line[5].x, 1e-3f)
+        // One that is not smoothed is still drawn through the curve of air writing.
+        assertEquals(2 * AirWriting.POINTS_PER_SEGMENT + 1, AirWriting.path(trajectory).size)
     }
 
     @Test

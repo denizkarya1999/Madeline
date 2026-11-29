@@ -21,8 +21,8 @@ android {
         applicationId = "com.developer27.madeline"
         minSdk = 29
         targetSdk = 34
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
 
         // The Finger Recognition Model runs with PyTorch, whose library is large:
         // ship it for 64-bit ARM phones only.
@@ -79,7 +79,7 @@ android {
     }
 
     androidResources {
-        // The model is read straight from the APK.
+        // The models are read straight from the APK.
         noCompress += "pt"
     }
 
@@ -101,17 +101,14 @@ dependencies {
     // Preferences (Options screen)
     implementation("androidx.preference:preference-ktx:1.2.1")
 
-    // Runs the YOLO26-based Finger Recognition Model (TorchScript .pt) on the phone
+    // Runs the two models (TorchScript .pt) on the phone: the YOLO26-based Finger Recognition
+    // Model and the ResNet-50-based Handwriting Recognition Model
     implementation("org.pytorch:pytorch_android:2.1.0")
-
-    // Reads the path of the fingertip as handwriting (air writing). Its model is not in the
-    // APK: the library downloads it on the phone the first time it is needed.
-    implementation("com.google.mlkit:digital-ink-recognition:19.0.0")
 
     // Testing
     testImplementation("junit:junit:4.13.2")
 
-    // Tests that run on a phone: ML Kit has no version for a computer
+    // Tests that run on a phone: PyTorch Mobile has no version for a computer
     androidTestImplementation("androidx.test:runner:1.5.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
 }
