@@ -241,7 +241,10 @@ All of these stages run in the app, on the phone.
    drawn 2.5 pixels wide and softened a little, as a scanned pen stroke is. Width and
    softening were set by measurement: a thinner or a sharper line is read worse.
 
-   The **ResNet-50-based Handwriting Recognition Model** reads that picture. It is a
+   The **ResNet-50-based Handwriting Recognition Model** reads that picture. It is on
+   Hugging Face as the
+   [Madeline - Handwriting Recognition Model](https://huggingface.co/denizkaryaacikbas/Madeline-Handwriting-Recognition-Model).
+   It is a
    ResNet-50 that began with torchvision's ImageNet weights and was trained, in a Colab
    notebook, on the handwritten digits and capital letters of
    [EMNIST](https://www.nist.gov/itl/products-and-services/emnist-dataset), the extension
@@ -293,6 +296,8 @@ The Handwriting Recognition Model reads 93.2% of EMNIST's test digits and capita
 90.8% of the capitals. Most of the rest is the two pairs that look alike: with `0`/`O` and
 `1`/`I` counted as one, it is 97.7%. In training the model was held back from being
 completely sure (label smoothing), so the probability of its surest readings is about 0.9.
+The [model card](https://huggingface.co/denizkaryaacikbas/Madeline-Handwriting-Recognition-Model)
+has the numbers for each character.
 
 Air writing was measured on a Pixel 8a with writing drawn by rule: the 26 capitals and the
 10 digits as strokes, each at three speeds, at the 7.5 positions a second the phone follows
