@@ -14,7 +14,7 @@ import java.io.IOException
  * Local File Inference puts an image or a video of the phone through the first stage.
  *
  * Air writing reads the trajectory as handwriting, one capital letter or digit for each
- * trajectory as RoFin does:
+ * trajectory as Xamera, the air-writing app of RoFin, does:
  *
  *   trajectory
  *     -> AirWriting             the trajectory as one smooth path

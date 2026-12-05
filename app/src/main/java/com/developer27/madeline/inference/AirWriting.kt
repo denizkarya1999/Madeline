@@ -1,11 +1,11 @@
 package com.developer27.madeline.inference
 
 /**
- * Air writing as in RoFin: between Start Tracking and Stop Tracking the finger writes one
- * capital letter or one digit, and each one may be added to the written text. This object
- * turns the trajectory into the path the Handwriting Recognition Model is given a picture of,
- * and picks what was written out of what the model read. No Android or PyTorch classes are
- * used here, so it can be unit tested.
+ * Air writing as in Xamera, the air-writing app of RoFin: between Start Tracking and Stop
+ * Tracking the finger writes one capital letter or one digit, and each one may be added to
+ * the written text. This object turns the trajectory into the path the Handwriting
+ * Recognition Model is given a picture of, and picks what was written out of what the model
+ * read. No Android or PyTorch classes are used here, so it can be unit tested.
  *
  * The finger is the pen, and the pen is down from Start Tracking to Stop Tracking. A frame in
  * which the Finger Recognition Model does not find the finger adds no position, and the path
