@@ -645,6 +645,8 @@ app/src/androidTest/             Tests that run on a phone: handwriting, trigger
 
 Screenshots/                     Pictures of the screens used in this README
 docs/icon.svg                    The app icon as an SVG
+docs/Deniz Acikbas - Final Project Report.docx          The report of the final project
+docs/Deniz Acikbas - Final Project Presentation.pptx    The slides of its presentation
 ```
 
 ## Roadmap
