@@ -1,9 +1,11 @@
 package com.developer27.madeline
 
+import android.content.DialogInterface
 import android.content.Intent
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.TextView
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -109,6 +111,40 @@ class TriggersOnPhoneTest {
                 assertEquals(activity.triggers, AppTriggers.load(context))
             }
         }
+    }
+
+    @Test
+    fun addTriggerAsksForTheAppOfTheTypedTextAfterNext() {
+        ActivityScenario.launch(TriggersActivity::class.java).use { screen ->
+            screen.onActivity { it.findViewById<View>(R.id.addTriggerButton).performClick() }
+            instrumentation.waitForIdleSync()
+            screen.onActivity { activity ->
+                val question = activity.dialog!!
+                textFieldIn(question.window!!.decorView)!!.setText("mes")
+                question.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
+            }
+            // The apps are looked up off the main thread, and the question follows.
+            val deadline = SystemClock.elapsedRealtime() + 10_000L
+            var asked = false
+            while (!asked && SystemClock.elapsedRealtime() < deadline) {
+                screen.onActivity { asked = it.dialog?.listView != null }
+                SystemClock.sleep(50)
+            }
+            assertTrue("the app for MES was not asked for", asked)
+
+            screen.onActivity { activity ->
+                val offered = activity.dialog!!.listView
+                offered.performItemClick(offered.adapter.getView(0, null, offered), 0, offered.adapter.getItemId(0))
+            }
+            instrumentation.waitForIdleSync()
+            screen.onActivity { activity -> assertEquals(listOf("MES"), activity.triggers.map { it.text }) }
+        }
+    }
+
+    private fun textFieldIn(view: View): EditText? {
+        if (view is EditText) return view
+        if (view !is ViewGroup) return null
+        return (0 until view.childCount).firstNotNullOfOrNull { textFieldIn(view.getChildAt(it)) }
     }
 
     @Test

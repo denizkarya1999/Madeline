@@ -25,7 +25,7 @@ Both models are files in the app and run on the phone. The app does not use the 
 
 | | |
 |---|---|
-| **Version** | 1.5 (version code 6) |
+| **Version** | 1.6 (version code 7) |
 | **Application ID** | `com.developer27.madeline` |
 | **Target device** | Google Pixel 8a (runs on 64-bit ARM phones with Android 10 or newer) |
 | **Developer** | Deniz K. Acikbas |
@@ -357,13 +357,13 @@ is a picture from EMNIST's test part.
 1. Download the APK from the
    [latest release](https://github.com/denizkarya1999/Madeline/releases/latest). The file is
    named `Install Madeline <version>.apk`. GitHub replaces the spaces in file names with
-   dots, so version 1.5 arrives as `Install.Madeline.1.5.apk`.
+   dots, so version 1.6 arrives as `Install.Madeline.1.6.apk`.
 2. Install it in one of two ways:
    - **On the phone:** open the downloaded file and allow installation from that source when
      Android asks.
    - **From a computer with ADB:**
      ```bash
-     adb install -r Install.Madeline.1.5.apk
+     adb install -r Install.Madeline.1.6.apk
      ```
 3. Open Madeline and allow camera access.
 
@@ -647,6 +647,9 @@ docs/icon.svg                    The app icon as an SVG
       letters of EMNIST
 - [x] **1.5** Air writing read by that model in place of Google's, and Local File Inference
       for it; the app works without the internet
+- [x] **1.6** Add Trigger goes on to the list of apps again after **Next**. Since 1.4 the
+      list did not open, and a trigger could only be added from the question that Stop
+      Writing asks
 - [ ] Measure air writing with real hands through the whole pipeline
 
 ## Madeline the cat

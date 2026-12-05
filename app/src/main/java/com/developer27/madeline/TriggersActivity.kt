@@ -139,6 +139,8 @@ class TriggersActivity : AppCompatActivity() {
             setPadding(margin, 0, margin, 0)
             addView(input)
         }
+        // The text Next was tapped with. Its app is asked for once this question has closed.
+        var next = ""
         dialog = builder
             .setBackground(ContextCompat.getDrawable(this, R.drawable.dialog_background))
             .setTitle(R.string.trigger_text_dialog_title)
@@ -149,12 +151,15 @@ class TriggersActivity : AppCompatActivity() {
                 if (text.isEmpty()) {
                     Toast.makeText(this, R.string.trigger_text_empty, Toast.LENGTH_LONG).show()
                 } else {
-                    // This question is still closing: the next one is asked once it has.
-                    handler.post { askForApp(text) }
+                    next = text
                 }
             }
             .setNegativeButton(R.string.cancel, null)
-            .setOnDismissListener { dialog = null }
+            .setOnDismissListener {
+                dialog = null
+                // Until now this question counted as open, and no other one is asked beside it.
+                if (next.isNotEmpty() && !isDestroyed) askForApp(next)
+            }
             .show()
     }
 
