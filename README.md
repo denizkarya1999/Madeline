@@ -332,15 +332,18 @@ The second is the whole pipeline with a real hand, tried on the Pixel 8a with ve
 on December 5, 2026, by one writer, the developer, with the triggers `C`, `M`, `MAP`, `OK`
 and `25`:
 
-- **Right app.** 49 of 50 writings of the triggers opened the right app. The writer saw each
+- **Right app.** All 50 writings of the triggers opened the right app, 46 on the first
+  try. In the other four, C was tapped and the writing started again. The writer saw each
   character as it was read and could correct it, so this counts finished writings, not
-  first attempts. A script recorded the taps and the apps. It fell out of step for five
-  writings; the phone's event log shows that four of them had opened the right app. The
-  fifth was cleared before Stop Writing, so the app was never asked to open anything; it
-  still counts as a miss. Light was not measured in this session.
-- **Delay.** In the 45 writings that were timed, the app opened 0.25 to 0.68 s after Stop
-  Writing, median 0.42 s.
-- **Airplane mode.** In a second session, in airplane mode with Wi-Fi off, 19 of 20 further
+  first attempts. A script recorded the taps and the apps, and the phone's event log shows
+  the same 50 openings. The light sensor read about 73 lux before the first writing and
+  145 to 163 lux later on. This was the second run of these 50 writings. In the first, 49
+  opened the right app. Its script fell out of step for five writings, the event log shows
+  that four of them had opened the right app, and the fifth, cleared before Stop Writing,
+  counts as a miss.
+- **Delay.** The app opened 0.24 to 0.41 s after Stop Writing, median 0.34 s. In the first
+  run, the 45 writings that were timed took 0.25 to 0.68 s, median 0.42 s.
+- **Airplane mode.** In another session, in airplane mode with Wi-Fi off, 19 of 20 further
   trigger writings opened the right app, 12 of them on the first try.
 - **Wrong openings.** Of 20 writings of unknown texts and 10 with the finger held still, one
   opened an app: `XY` opened the calculator. Another 40 writings were empty and opened
