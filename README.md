@@ -335,8 +335,9 @@ and `25`:
 - **Right app.** 49 of 50 writings of the triggers opened the right app. The writer saw each
   character as it was read and could correct it, so this counts finished writings, not
   first attempts. A script recorded the taps and the apps. It fell out of step for five
-  writings; the phone's event log shows that four of them had opened the right app, and the
-  fifth counts as a miss. Light was not measured in this session.
+  writings; the phone's event log shows that four of them had opened the right app. The
+  fifth was cleared before Stop Writing, so the app was never asked to open anything; it
+  still counts as a miss. Light was not measured in this session.
 - **Delay.** In the 45 writings that were timed, the app opened 0.25 to 0.68 s after Stop
   Writing, median 0.42 s.
 - **Airplane mode.** In a second session, in airplane mode with Wi-Fi off, 19 of 20 further
