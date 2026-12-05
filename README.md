@@ -198,10 +198,9 @@ All of these stages run in the app, on the phone.
    is a YOLO26n detector with one class, `Finger`: a box around the tip of a raised index
    finger. It was trained on two datasets together: the
    [Madeline - Finger Tip Recognition Dataset](https://huggingface.co/datasets/denizkaryaacikbas/Madeline-Finger-Tip-Recognition-Dataset),
-   which was made from videos recorded with Madeline 1.0, and its
-   [HaGRID Extension](https://huggingface.co/datasets/denizkaryaacikbas/Madeline-Finger-Tip-Recognition-Dataset-HaGRID-Extension),
-   15,460 pictures of 10,600 other people cut from the public HaGRID dataset and labelled
-   with the same rule. The app ships the TorchScript
+   which was made from videos recorded with Madeline 1.0, and its HaGRID Extension, 15,460
+   pictures of 10,600 other people cut from the public HaGRID dataset and labelled with the
+   same rule. The extension itself is not public. The app ships the TorchScript
    export (`madeline_finger_recognition_model.pt`, 10 MB) and runs it with PyTorch Mobile.
    Each frame is scaled to 360 x 640, padded with grey to the 384 x 640 input, and the most
    confident of the model's candidate boxes is the fingertip if its score is at least 0.25.
@@ -228,7 +227,7 @@ All of these stages run in the app, on the phone.
    the finger closely and takes only a little of the trembling of the detections out; what
    makes the path smooth to the eye is the curve. The setting was kept for the model of
    version 1.5, which reads 107 of the 108 with it.
-3. **Air writing.** The trajectory is read as handwriting, in the way of RoFin
+3. **Air writing.** The trajectory is read as handwriting, as Xamera reads it
    (see [Acknowledgment](#acknowledgment)): one capital letter or digit between Start
    Tracking and Stop Tracking. The finger is the pen, and the whole trajectory is one line:
    a frame in which the model missed the finger does not lift the pen. The line is taken as
@@ -256,7 +255,8 @@ All of these stages run in the app, on the phone.
    it is; enlarging it to 112 x 112 and everything else the network needs is inside the
    file. It answers with a probability for each of the 36 characters. On a Pixel 8a the
    model loads in about 2.4 seconds, beside the preview when the Inference screen opens,
-   and a reading takes about 0.2 seconds.
+   and a reading takes about 0.2 seconds. In a test on the phone with version 1.6, ten
+   readings repeated with the model already loaded took 75 ms on average.
 
    What was written is picked from those probabilities by three rules:
 
@@ -316,15 +316,39 @@ version 1.4, was measured with the same test:
   other two are `1MG` and `A1`, which come out as `IMG` and `AI`: next to a letter a stroke
   down is taken as I. As a trigger `1MG` is found all the same.
 
-The writing of real hands was measured on a computer, with the pictures Xamera's letter and
-digit models were trained on: 1,111 characters written in the air with a fingertip, each
-stored as a small picture with a thin line. Read by the app's rules for a picture and for
-picking the character, 486 of the 520 letters and 532 of the 591 digits come out right, 92%
-together (`0`/`O` and `1`/`I` counted as one), and two letters are not read at all. After a
-text of digits the digits rise to 549 and after a text of letters the letters to 488; a
-digit right after letters is what the third rule costs (515), and a letter right after
-digits (475). Those pictures were not recorded with Madeline, so this measures the model on
-real air writing, not the whole pipeline with a real hand.
+The writing of real hands was measured in two ways. The first uses the pictures Xamera's
+letter and digit models were trained on: 1,111 characters written in the air with a
+fingertip, each stored as a small picture with a thin line. They were read on a computer
+and, on December 5, 2026, on the Pixel 8a through Local File Inference, in a test build of
+version 1.6. Read by the app's rules for a picture and for picking the character, 486 of
+the 520 letters and 532 of the 591 digits come out right on both, 92% together (`0`/`O`
+and `1`/`I` counted as one), and two letters are not read at all. After a text of digits
+the digits rise to 549 and after a text of letters the letters to 488; a digit right after
+letters is what the third rule costs (515), and a letter right after digits (475 on the
+computer, 476 on the phone). Those pictures were not recorded with Madeline, so this
+measures the model on real air writing, not the whole pipeline.
+
+The second is the whole pipeline with a real hand, tried on the Pixel 8a with version 1.6
+on December 5, 2026, by one writer, the developer, with the triggers `C`, `M`, `MAP`, `OK`
+and `25`:
+
+- **Right app.** 49 of 50 writings of the triggers opened the right app. The writer saw each
+  character as it was read and could correct it, so this counts finished writings, not
+  first attempts. A script recorded the taps and the apps. It fell out of step for five
+  writings; the phone's event log shows that four of them had opened the right app, and the
+  fifth counts as a miss. Light was not measured in this session.
+- **Delay.** In the 45 writings that were timed, the app opened 0.25 to 0.68 s after Stop
+  Writing, median 0.42 s.
+- **Airplane mode.** In a second session, in airplane mode with Wi-Fi off, 19 of 20 further
+  trigger writings opened the right app, 12 of them on the first try.
+- **Wrong openings.** Of 20 writings of unknown texts and 10 with the finger held still, one
+  opened an app: `XY` opened the calculator. Another 40 writings were empty and opened
+  nothing, as an empty text is never looked up. Fourteen further tries did not count (a
+  character not tracked, or the finger held too briefly); three of them opened the phone
+  app.
+- **Fifteen minutes** of writing on battery brought no crash and no heat warning, and the
+  battery fell from 62% to 56%. The writing was not evenly spread: the phone's records show
+  at least 11 apps opened in that time, eight of them in the first four minutes.
 
 Up to version 1.4 one trajectory could also hold a string such as `CALL`, which Google's
 model read as a word, in 1.4 about half the time (21 of 42). The model of 1.5 reads one
@@ -650,7 +674,8 @@ docs/icon.svg                    The app icon as an SVG
 - [x] **1.6** Add Trigger goes on to the list of apps again after **Next**. Since 1.4 the
       list did not open, and a trigger could only be added from the question that Stop
       Writing asks
-- [ ] Measure air writing with real hands through the whole pipeline
+- [x] **1.6** Air writing with a real hand measured through the whole pipeline, by one
+      writer
 
 ## Madeline the cat
 
@@ -677,8 +702,10 @@ is made from NIST Special Database 19. It began with the ImageNet weights of tor
 ResNet-50 (He, Zhang, Ren and Sun, "Deep Residual Learning for Image Recognition", 2016).
 
 The way air writing works, one letter or digit between Start Tracking and Stop Tracking,
-follows RoFin (Xiao Zhang et al., MobiSys 2023). The Inference screen, the smoothing of the
-trajectory and the idea of a trigger follow Xamera, the developer's earlier air writing
-app. Versions 1.3 and 1.4 read the writing with the
+the Inference screen, the smoothing of the trajectory and the idea of a trigger follow
+Xamera, the developer's earlier air writing app. Xamera is part of the journal extension
+of RoFin (Xiao Zhang et al., "Privacy-protected hand pose reconstruction and air writing
+via rolling spheres", IEEE Transactions on Mobile Computing, 2026; RoFin itself appeared
+at MobiSys 2023). Versions 1.3 and 1.4 read the writing with the
 [Digital Ink Recognition](https://developers.google.com/ml-kit/vision/digital-ink-recognition)
 API of Google's ML Kit.
